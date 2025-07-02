@@ -1,0 +1,6 @@
+@Basarsoft_Staj_HostAddress = http://localhost:5262
+
+GET {{Basarsoft_Staj_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
