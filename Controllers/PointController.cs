@@ -19,35 +19,92 @@ namespace Basarsoft_Staj.Controllers
         [HttpGet]
         public ApiResponse<List<Point>> GetAllPoint()
         {
-            return _pointService.GetAllPoints();
+            try
+            {
+                return _pointService.GetAllPoints();
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<List<Point>>.ErrorResult("Noktalar getirilirken hata oluştu", new List<string> { ex.Message });
+            }
         }
 
         // id'ye göre nokta getir
         [HttpGet("{id}")]
         public ApiResponse<Point> GetPointById(int id)
         {
-            return _pointService.GetPointById(id);
+            try
+            {
+                return _pointService.GetPointById(id);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<Point>.ErrorResult("Nokta getirilirken hata oluştu", new List<string> { ex.Message });
+            }
         }
 
         // Yeni nokta ekle
         [HttpPost]
         public ApiResponse<Point> AddPoint(Point p)
         {
-            return _pointService.AddPoint(p);
+            try
+            {
+                // Data Annotations validation kontrolü
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList();
+                    
+                    return ApiResponse<Point>.ErrorResult("Validation hatası", errors);
+                }
+
+                return _pointService.AddPoint(p);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<Point>.ErrorResult("Nokta eklenirken hata oluştu", new List<string> { ex.Message });
+            }
         }
 
         // güncelleme
         [HttpPut("{id}")]
         public ApiResponse<Point> UpdatePoint(int id, [FromBody] Point updatedPoint)
         {
-            return _pointService.UpdatePoint(id, updatedPoint);
+            try
+            {
+                // Data Annotations validation kontrolü
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList();
+                    
+                    return ApiResponse<Point>.ErrorResult("Validation hatası", errors);
+                }
+
+                return _pointService.UpdatePoint(id, updatedPoint);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<Point>.ErrorResult("Nokta güncellenirken hata oluştu", new List<string> { ex.Message });
+            }
         }
 
         // silme
         [HttpDelete("{id}")]
         public ApiResponse<bool> DeletePoint(int id)
         {
-            return _pointService.DeletePoint(id);
+            try
+            {
+                return _pointService.DeletePoint(id);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<bool>.ErrorResult("Nokta silinirken hata oluştu", new List<string> { ex.Message });
+            }
         }
     }
 }
