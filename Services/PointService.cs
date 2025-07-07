@@ -6,10 +6,12 @@ namespace Basarsoft_Staj.Services
     public class PointService : IPointService
     {
         private readonly IPointRepository _pointRepository;
+        private readonly IGeometryService _geometryService;
 
-        public PointService(IPointRepository pointRepository)
+        public PointService(IPointRepository pointRepository, IGeometryService geometryService)
         {
             _pointRepository = pointRepository;
+            _geometryService = geometryService;
         }
 
         public ApiResponse<List<Point>> GetAllPoints()
@@ -36,32 +38,69 @@ namespace Basarsoft_Staj.Services
             return ApiResponse<Point>.SuccessResult(point, "Nokta başarıyla getirildi");
         }
 
-        public ApiResponse<Point> AddPoint(Point p)
+        public ApiResponse<Point> AddPoint(PointDto pointDto)
         {
-            if (p == null)
+            if (pointDto == null)
             {
                 return ApiResponse<Point>.ErrorResult("Nokta bilgisi boş olamaz");
             }
 
-            var addedPoint = _pointRepository.Add(p);
-            return ApiResponse<Point>.SuccessResult(addedPoint, "Nokta başarıyla eklendi");
+          
+            if (!_geometryService.IsValidWKT(pointDto.WKT))
+            {
+                return ApiResponse<Point>.ErrorResult("Geçersiz WKT formatı");
+            }
+
+            try
+            {              
+                var point = new Point
+                {
+                    Name = pointDto.Name,
+                    WKT = _geometryService.NormalizeWKT(pointDto.WKT)
+                };
+
+                var addedPoint = _pointRepository.Add(point);
+                return ApiResponse<Point>.SuccessResult(addedPoint, "Nokta başarıyla eklendi");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<Point>.ErrorResult($"WKT dönüşüm hatası: {ex.Message}");
+            }
         }
 
-        public ApiResponse<Point> UpdatePoint(int id, Point updatedPoint)
+        public ApiResponse<Point> UpdatePoint(int id, PointDto pointDto)
         {
-            if (updatedPoint == null)
+            if (pointDto == null)
             {
                 return ApiResponse<Point>.ErrorResult("Güncellenecek nokta bilgisi boş olamaz");
             }
-
-            var result = _pointRepository.Update(id, updatedPoint);
-
-            if (result == null)
+                     
+            if (!_geometryService.IsValidWKT(pointDto.WKT))
             {
-                return ApiResponse<Point>.ErrorResult($"ID {id} ile nokta bulunamadı");
+                return ApiResponse<Point>.ErrorResult("Geçersiz WKT formatı");
             }
 
-            return ApiResponse<Point>.SuccessResult(result, "Nokta başarıyla güncellendi");
+            try
+            {              
+                var point = new Point
+                {
+                    Name = pointDto.Name,
+                    WKT = _geometryService.NormalizeWKT(pointDto.WKT)
+                };
+
+                var result = _pointRepository.Update(id, point);
+
+                if (result == null)
+                {
+                    return ApiResponse<Point>.ErrorResult($"ID {id} ile nokta bulunamadı");
+                }
+
+                return ApiResponse<Point>.SuccessResult(result, "Nokta başarıyla güncellendi");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<Point>.ErrorResult($"WKT dönüşüm hatası: {ex.Message}");
+            }
         }
 
         public ApiResponse<bool> DeletePoint(int id)

@@ -13,6 +13,7 @@ builder.Services.AddScoped<IPointRepository, PointRepository>();
 
 // service
 builder.Services.AddScoped<IPointService, PointService>();
+builder.Services.AddScoped<IGeometryService, GeometryService>();
 
 builder.Services.AddControllers();
 

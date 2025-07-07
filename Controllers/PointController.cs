@@ -45,11 +45,11 @@ namespace Basarsoft_Staj.Controllers
 
         // yeni nokta ekle
         [HttpPost]
-        public ApiResponse<Point> AddPoint(Point p)
+        public ApiResponse<Point> AddPoint([FromBody] PointDto pointDto)
         {
             try
             {
-                return _pointService.AddPoint(p);
+                return _pointService.AddPoint(pointDto);
             }
             catch (Exception ex)
             {
@@ -59,11 +59,11 @@ namespace Basarsoft_Staj.Controllers
 
         // güncelleme
         [HttpPut("{id}")]
-        public ApiResponse<Point> UpdatePoint(int id, [FromBody] Point updatedPoint)
+        public ApiResponse<Point> UpdatePoint(int id, [FromBody] PointDto pointDto)
         {
             try
             {
-                return _pointService.UpdatePoint(id, updatedPoint);
+                return _pointService.UpdatePoint(id, pointDto);
             }
             catch (Exception ex)
             {

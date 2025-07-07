@@ -6,8 +6,8 @@ namespace Basarsoft_Staj.Interfaces
     {
         ApiResponse<List<Point>> GetAllPoints();
         ApiResponse<Point> GetPointById(int id);
-        ApiResponse<Point> AddPoint(Point point);
-        ApiResponse<Point> UpdatePoint(int id, Point updatedPoint);
+        ApiResponse<Point> AddPoint(PointDto pointDto);
+        ApiResponse<Point> UpdatePoint(int id, PointDto pointDto);
         ApiResponse<bool> DeletePoint(int id);
     }
 }

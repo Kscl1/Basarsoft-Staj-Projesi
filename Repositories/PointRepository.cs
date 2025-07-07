@@ -20,7 +20,7 @@ namespace Basarsoft_Staj.Repositories
             using var connection = _connectionFactory.CreateConnection();
             connection.Open();
 
-            using var command = new NpgsqlCommand("SELECT Id, Name, PointX, PointY FROM Points ORDER BY Id", connection);
+            using var command = new NpgsqlCommand("SELECT Id, Name, WKT FROM Points ORDER BY Id", connection);
             using var reader = command.ExecuteReader();
 
             while (reader.Read())
@@ -29,8 +29,7 @@ namespace Basarsoft_Staj.Repositories
                 {
                     Id = reader.GetInt32(0),
                     Name = reader.GetString(1),
-                    PointX = reader.GetDouble(2),
-                    PointY = reader.GetDouble(3)
+                    WKT = reader.GetString(2)
                 });
             }
 
@@ -42,7 +41,7 @@ namespace Basarsoft_Staj.Repositories
             using var connection = _connectionFactory.CreateConnection();
             connection.Open();
 
-            using var command = new NpgsqlCommand("SELECT Id, Name, PointX, PointY FROM Points WHERE Id = @id", connection);
+            using var command = new NpgsqlCommand("SELECT Id, Name, WKT FROM Points WHERE Id = @id", connection);
             command.Parameters.AddWithValue("@id", id);
 
             using var reader = command.ExecuteReader();
@@ -53,8 +52,7 @@ namespace Basarsoft_Staj.Repositories
                 {
                     Id = reader.GetInt32(0),
                     Name = reader.GetString(1),
-                    PointX = reader.GetDouble(2),
-                    PointY = reader.GetDouble(3)
+                    WKT = reader.GetString(2)
                 };
             }
 
@@ -67,12 +65,11 @@ namespace Basarsoft_Staj.Repositories
             connection.Open();
 
             using var command = new NpgsqlCommand(
-                "INSERT INTO Points (Name, PointX, PointY) VALUES (@name, @pointX, @pointY) RETURNING Id",
+                "INSERT INTO Points (Name, WKT, Geometry) VALUES (@name, @wkt, ST_GeomFromText(@wkt, 4326)) RETURNING Id",
                 connection);
 
             command.Parameters.AddWithValue("@name", point.Name);
-            command.Parameters.AddWithValue("@pointX", point.PointX);
-            command.Parameters.AddWithValue("@pointY", point.PointY);
+            command.Parameters.AddWithValue("@wkt", point.WKT);
 
             var result = command.ExecuteScalar();
             var newId = Convert.ToInt32(result);
@@ -94,13 +91,12 @@ namespace Basarsoft_Staj.Repositories
             if (!exists) return null;
 
             using var updateCommand = new NpgsqlCommand(
-                "UPDATE Points SET Name = @name, PointX = @pointX, PointY = @pointY WHERE Id = @id",
+                "UPDATE Points SET Name = @name, WKT = @wkt, Geometry = ST_GeomFromText(@wkt, 4326) WHERE Id = @id",
                 connection);
 
             updateCommand.Parameters.AddWithValue("@id", id);
             updateCommand.Parameters.AddWithValue("@name", point.Name);
-            updateCommand.Parameters.AddWithValue("@pointX", point.PointX);
-            updateCommand.Parameters.AddWithValue("@pointY", point.PointY);
+            updateCommand.Parameters.AddWithValue("@wkt", point.WKT);
 
             updateCommand.ExecuteNonQuery();
 
