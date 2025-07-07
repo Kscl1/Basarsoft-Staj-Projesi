@@ -43,23 +43,12 @@ namespace Basarsoft_Staj.Controllers
             }
         }
 
-        // Yeni nokta ekle
+        // yeni nokta ekle
         [HttpPost]
         public ApiResponse<Point> AddPoint(Point p)
         {
             try
             {
-                // Data Annotations validation kontrolü
-                if (!ModelState.IsValid)
-                {
-                    var errors = ModelState.Values
-                        .SelectMany(v => v.Errors)
-                        .Select(e => e.ErrorMessage)
-                        .ToList();
-                    
-                    return ApiResponse<Point>.ErrorResult("Validation hatası", errors);
-                }
-
                 return _pointService.AddPoint(p);
             }
             catch (Exception ex)
@@ -74,17 +63,6 @@ namespace Basarsoft_Staj.Controllers
         {
             try
             {
-                // Data Annotations validation kontrolü
-                if (!ModelState.IsValid)
-                {
-                    var errors = ModelState.Values
-                        .SelectMany(v => v.Errors)
-                        .Select(e => e.ErrorMessage)
-                        .ToList();
-                    
-                    return ApiResponse<Point>.ErrorResult("Validation hatası", errors);
-                }
-
                 return _pointService.UpdatePoint(id, updatedPoint);
             }
             catch (Exception ex)

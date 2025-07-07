@@ -1,9 +1,17 @@
 ﻿using Basarsoft_Staj.Interfaces;
 using Basarsoft_Staj.Services;
+using Basarsoft_Staj.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+builder.Services.AddSingleton<IDBConnection, PostgreSqlConnection>();
+
+// repository
+builder.Services.AddScoped<IPointRepository, PointRepository>();
+
+// service
 builder.Services.AddScoped<IPointService, PointService>();
 
 builder.Services.AddControllers();

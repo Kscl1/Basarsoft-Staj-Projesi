@@ -5,25 +5,34 @@ namespace Basarsoft_Staj.Services
 {
     public class PointService : IPointService
     {
-        private static readonly List<Point> pointList = new List<Point>();
-        private static int nextId = 1;
+        private readonly IPointRepository _pointRepository;
+
+        public PointService(IPointRepository pointRepository)
+        {
+            _pointRepository = pointRepository;
+        }
 
         public ApiResponse<List<Point>> GetAllPoints()
         {
-            if (pointList.Count == 0)
+            var points = _pointRepository.GetAll();
+
+            if (points.Count == 0)
             {
-                return ApiResponse<List<Point>>.SuccessResult(pointList, "Henüz hiç nokta eklenmemiş");
+                return ApiResponse<List<Point>>.SuccessResult(points, "Henüz hiç nokta eklenmemiş");
             }
-            return ApiResponse<List<Point>>.SuccessResult(pointList, "Tüm noktalar başarıyla getirildi");
+
+            return ApiResponse<List<Point>>.SuccessResult(points, "Tüm noktalar başarıyla getirildi");
         }
 
         public ApiResponse<Point> GetPointById(int id)
         {
-            var point = pointList.FirstOrDefault(p => p.Id == id);
+            var point = _pointRepository.GetById(id);
+
             if (point == null)
             {
                 return ApiResponse<Point>.ErrorResult($"ID {id} ile nokta bulunamadı");
             }
+
             return ApiResponse<Point>.SuccessResult(point, "Nokta başarıyla getirildi");
         }
 
@@ -34,43 +43,36 @@ namespace Basarsoft_Staj.Services
                 return ApiResponse<Point>.ErrorResult("Nokta bilgisi boş olamaz");
             }
 
-            // id atama
-            p.Id = nextId++;
-            pointList.Add(p);
-
-            return ApiResponse<Point>.SuccessResult(p, "Nokta başarıyla eklendi");
+            var addedPoint = _pointRepository.Add(p);
+            return ApiResponse<Point>.SuccessResult(addedPoint, "Nokta başarıyla eklendi");
         }
 
         public ApiResponse<Point> UpdatePoint(int id, Point updatedPoint)
         {
-            var existingPoint = pointList.FirstOrDefault(p => p.Id == id);
-            if (existingPoint == null)
-            {
-                return ApiResponse<Point>.ErrorResult($"ID {id} ile nokta bulunamadı");
-            }
-
             if (updatedPoint == null)
             {
                 return ApiResponse<Point>.ErrorResult("Güncellenecek nokta bilgisi boş olamaz");
             }
 
-            //id hariç
-            existingPoint.PointX = updatedPoint.PointX;
-            existingPoint.PointY = updatedPoint.PointY;
-            existingPoint.Name = updatedPoint.Name;
+            var result = _pointRepository.Update(id, updatedPoint);
 
-            return ApiResponse<Point>.SuccessResult(existingPoint, "Nokta başarıyla güncellendi");
+            if (result == null)
+            {
+                return ApiResponse<Point>.ErrorResult($"ID {id} ile nokta bulunamadı");
+            }
+
+            return ApiResponse<Point>.SuccessResult(result, "Nokta başarıyla güncellendi");
         }
 
         public ApiResponse<bool> DeletePoint(int id)
         {
-            var point = pointList.FirstOrDefault(p => p.Id == id);
-            if (point == null)
+            var success = _pointRepository.Delete(id);
+
+            if (!success)
             {
                 return ApiResponse<bool>.ErrorResult($"ID {id} ile nokta bulunamadı");
             }
 
-            pointList.Remove(point);
             return ApiResponse<bool>.SuccessResult(true, "Nokta başarıyla silindi");
         }
     }
