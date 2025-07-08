@@ -6,40 +6,45 @@ namespace Basarsoft_Staj.Services
 {
     public class GeometryService : IGeometryService
     {
-        private readonly WKTReader _wktReader;
-        
-        public GeometryService()
+        private static readonly WKTReader _wktReader = new WKTReader();
+        private static readonly WKTWriter _wktWriter = new WKTWriter();
+
+        private readonly ILogger<GeometryService> _logger;
+
+        public GeometryService(ILogger<GeometryService> logger)
         {
-            _wktReader = new WKTReader();
+            _logger = logger;
         }
-        
+
         public bool IsValidWKT(string wkt)
         {
+            if (string.IsNullOrWhiteSpace(wkt))
+                return false;
             try
             {
-                if (string.IsNullOrWhiteSpace(wkt))
-                    return false;
-                    
                 var geometry = _wktReader.Read(wkt);
                 return geometry != null && geometry.IsValid;
             }
-            catch
+            catch (Exception ex)
             {
+                _logger?.LogWarning(ex, "Geçersiz WKT: {WKT}", wkt);
                 return false;
             }
         }
-        
+
         public string NormalizeWKT(string wkt)
         {
+            if (string.IsNullOrWhiteSpace(wkt))
+                return wkt;
             try
             {
                 var geometry = _wktReader.Read(wkt);
-                var writer = new WKTWriter();
-                return writer.Write(geometry);
+                return _wktWriter.Write(geometry);
             }
-            catch
+            catch (Exception ex)
             {
-                return wkt; 
+                _logger?.LogWarning(ex, "NormalizeWKT hatası: {WKT}", wkt);
+                return wkt;
             }
         }
     }

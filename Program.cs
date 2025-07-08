@@ -1,11 +1,23 @@
 ﻿using Basarsoft_Staj.Interfaces;
-using Basarsoft_Staj.Services;
+using Basarsoft_Staj.Mappings;
 using Basarsoft_Staj.Repositories;
-
+using Basarsoft_Staj.Services;
+using Basarsoft_Staj.Validators;
+using FluentValidation;
+using FluentValidation.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+// FluentValidation
+builder.Services.AddFluentValidationAutoValidation()
+    .AddFluentValidationClientsideAdapters();
+builder.Services.AddValidatorsFromAssemblyContaining<PointDtoValidator>();
+
+// AutoMapper
+builder.Services.AddAutoMapper(typeof(MappingProfile));
+
+// PostgreSQL connection
 builder.Services.AddSingleton<IDBConnection, PostgreSqlConnection>();
 
 // repository

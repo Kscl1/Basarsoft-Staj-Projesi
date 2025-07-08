@@ -1,5 +1,7 @@
-﻿using Basarsoft_Staj.Models;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Basarsoft_Staj.Models;
+using Basarsoft_Staj.Response;
+using Basarsoft_Staj.DTOs;
 using Basarsoft_Staj.Interfaces;
 
 namespace Basarsoft_Staj.Controllers
@@ -17,7 +19,7 @@ namespace Basarsoft_Staj.Controllers
 
         // tüm noktaları listele
         [HttpGet]
-        public ApiResponse<List<Point>> GetAllPoint()
+        public ApiResponse<List<PointDto>> GetAllPoint()
         {
             try
             {
@@ -25,13 +27,13 @@ namespace Basarsoft_Staj.Controllers
             }
             catch (Exception ex)
             {
-                return ApiResponse<List<Point>>.ErrorResult("Noktalar getirilirken hata oluştu", new List<string> { ex.Message });
+                return ApiResponse<List<PointDto>>.ErrorResult("Noktalar getirilirken hata oluştu", new List<string> { ex.Message });
             }
         }
 
         // id'ye göre nokta getir
         [HttpGet("{id}")]
-        public ApiResponse<Point> GetPointById(int id)
+        public ApiResponse<PointDto> GetPointById(int id)
         {
             try
             {
@@ -39,35 +41,35 @@ namespace Basarsoft_Staj.Controllers
             }
             catch (Exception ex)
             {
-                return ApiResponse<Point>.ErrorResult("Nokta getirilirken hata oluştu", new List<string> { ex.Message });
+                return ApiResponse<PointDto>.ErrorResult("Nokta getirilirken hata oluştu", new List<string> { ex.Message });
             }
         }
 
         // yeni nokta ekle
         [HttpPost]
-        public ApiResponse<Point> AddPoint([FromBody] PointDto pointDto)
+        public ApiResponse<PointDto> AddPoint([FromBody] PointDto PointDto)
         {
             try
             {
-                return _pointService.AddPoint(pointDto);
+                return _pointService.AddPoint(PointDto);
             }
             catch (Exception ex)
             {
-                return ApiResponse<Point>.ErrorResult("Nokta eklenirken hata oluştu", new List<string> { ex.Message });
+                return ApiResponse<PointDto>.ErrorResult("Nokta eklenirken hata oluştu", new List<string> { ex.Message });
             }
         }
 
         // güncelleme
         [HttpPut("{id}")]
-        public ApiResponse<Point> UpdatePoint(int id, [FromBody] PointDto pointDto)
+        public ApiResponse<PointDto> UpdatePoint(int id, [FromBody] PointDto PointDto)
         {
             try
             {
-                return _pointService.UpdatePoint(id, pointDto);
+                return _pointService.UpdatePoint(id, PointDto);
             }
             catch (Exception ex)
             {
-                return ApiResponse<Point>.ErrorResult("Nokta güncellenirken hata oluştu", new List<string> { ex.Message });
+                return ApiResponse<PointDto>.ErrorResult("Nokta güncellenirken hata oluştu", new List<string> { ex.Message });
             }
         }
 

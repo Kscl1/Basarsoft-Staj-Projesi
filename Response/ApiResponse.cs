@@ -1,4 +1,4 @@
-﻿namespace Basarsoft_Staj.Models
+﻿namespace Basarsoft_Staj.Response
 {
     public class ApiResponse<T>
     {
@@ -13,7 +13,8 @@
             {
                 Success = true,
                 Message = message,
-                Data = data
+                Data = data,
+                Errors = new List<string>()
             };
         }
 
@@ -23,6 +24,7 @@
             {
                 Success = false,
                 Message = message,
+                Data = default,
                 Errors = errors ?? new List<string>()
             };
         }
