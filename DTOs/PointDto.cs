@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace Basarsoft_Staj.DTOs
 {
     public class PointDto

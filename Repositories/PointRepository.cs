@@ -6,9 +6,11 @@ namespace Basarsoft_Staj.Repositories
 {
 public class PointRepository : BaseRepository, IPointRepository
     {
+        //private const int WGS84_SRID = 4326;
+
         public PointRepository(IDBConnection connectionFactory) : base(connectionFactory)
         {
-            
+
         }
 
         public List<Point> GetAll()

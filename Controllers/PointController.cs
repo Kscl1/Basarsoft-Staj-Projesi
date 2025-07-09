@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Basarsoft_Staj.Models;
 using Basarsoft_Staj.Response;
 using Basarsoft_Staj.DTOs;
 using Basarsoft_Staj.Interfaces;

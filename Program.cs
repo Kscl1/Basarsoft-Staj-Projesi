@@ -13,6 +13,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddFluentValidationAutoValidation()
     .AddFluentValidationClientsideAdapters();
 builder.Services.AddValidatorsFromAssemblyContaining<PointDtoValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<LineDtoValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<PolygonDtoValidator>();
 
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(MappingProfile));
@@ -22,9 +24,13 @@ builder.Services.AddSingleton<IDBConnection, PostgreSqlConnection>();
 
 // repository
 builder.Services.AddScoped<IPointRepository, PointRepository>();
+builder.Services.AddScoped<ILineRepository, LineRepository>();
+builder.Services.AddScoped<IPolygonRepository, PolygonRepository>();
 
 // service
 builder.Services.AddScoped<IPointService, PointService>();
+builder.Services.AddScoped<ILineService, LineService>();
+builder.Services.AddScoped<IPolygonService, PolygonService>();
 builder.Services.AddScoped<IGeometryService, GeometryService>();
 
 builder.Services.AddControllers();

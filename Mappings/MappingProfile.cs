@@ -10,6 +10,12 @@ namespace Basarsoft_Staj.Mappings
         {
             CreateMap<PointDto, Point>();
             CreateMap<Point, PointDto>();
+
+            CreateMap<LineDto, Line>();
+            CreateMap<Line, LineDto>();
+
+            CreateMap<PolygonDto, Polygon>();
+            CreateMap<Polygon, PolygonDto>();
         }
     }
 }
