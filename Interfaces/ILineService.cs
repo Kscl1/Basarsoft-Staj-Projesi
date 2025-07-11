@@ -5,10 +5,10 @@ namespace Basarsoft_Staj.Interfaces
 {
     public interface ILineService
     {
-        ApiResponse<List<LineDto>> GetAllLines();
-        ApiResponse<LineDto> GetLineById(int id);
-        ApiResponse<LineDto> AddLine(LineDto lineDto);
-        ApiResponse<LineDto> UpdateLine(int id, LineDto lineDto);
-        ApiResponse<bool> DeleteLine(int id);
+        Task<ApiResponse<List<LineDto>>> GetAllLinesAsync();
+        Task<ApiResponse<LineDto>> GetLineByIdAsync(int id);
+        Task<ApiResponse<LineDto>> AddLineAsync(LineDto lineDto);
+        Task<ApiResponse<LineDto>> UpdateLineAsync(int id, LineDto lineDto);
+        Task<ApiResponse<bool>> DeleteLineAsync(int id);
     }
 }

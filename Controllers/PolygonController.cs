@@ -17,68 +17,54 @@ namespace Basarsoft_Staj.Controllers
         }
 
         [HttpGet]
-        public ApiResponse<List<PolygonDto>> GetAllPolygons()
+        public async Task<IActionResult> GetAllPolygons()
         {
-            try
-            {
-                return _polygonService.GetAllPolygons();
-            }
-            catch (Exception ex)
-            {
-                return ApiResponse<List<PolygonDto>>.ErrorResult("Poligonlar getirilirken hata oluştu", new List<string> { ex.Message });
-            }
+            var response = await _polygonService.GetAllPolygonsAsync();
+            return Ok(response);
         }
 
         [HttpGet("{id}")]
-        public ApiResponse<PolygonDto> GetPolygonById(int id)
+        public async Task<IActionResult> GetPolygonById(int id)
         {
-            try
+            var response = await _polygonService.GetPolygonByIdAsync(id);
+            if (!response.Success)
             {
-                return _polygonService.GetPolygonById(id);
+                return NotFound(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<PolygonDto>.ErrorResult("Poligon getirilirken hata oluştu", new List<string> { ex.Message });
-            }
+            return Ok(response);
         }
 
         [HttpPost]
-        public ApiResponse<PolygonDto> AddPolygon([FromBody] PolygonDto polygonDto)
+        public async Task<IActionResult> AddPolygon([FromBody] PolygonDto polygonDto)
         {
-            try
+            var response = await _polygonService.AddPolygonAsync(polygonDto);
+            if (!response.Success)
             {
-                return _polygonService.AddPolygon(polygonDto);
+                return BadRequest(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<PolygonDto>.ErrorResult("Poligon eklenirken hata oluştu", new List<string> { ex.Message });
-            }
+            return CreatedAtAction(nameof(GetPolygonById), new { id = response.Data.Id }, response);
         }
 
         [HttpPut("{id}")]
-        public ApiResponse<PolygonDto> UpdatePolygon(int id, [FromBody] PolygonDto polygonDto)
+        public async Task<IActionResult> UpdatePolygon(int id, [FromBody] PolygonDto polygonDto)
         {
-            try
+            var response = await _polygonService.UpdatePolygonAsync(id, polygonDto);
+            if (!response.Success)
             {
-                return _polygonService.UpdatePolygon(id, polygonDto);
+                return NotFound(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<PolygonDto>.ErrorResult("Poligon güncellenirken hata oluştu", new List<string> { ex.Message });
-            }
+            return Ok(response);
         }
 
         [HttpDelete("{id}")]
-        public ApiResponse<bool> DeletePolygon(int id)
+        public async Task<IActionResult> DeletePolygon(int id)
         {
-            try
+            var response = await _polygonService.DeletePolygonAsync(id);
+            if (!response.Success)
             {
-                return _polygonService.DeletePolygon(id);
+                return NotFound(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<bool>.ErrorResult("Poligon silinirken hata oluştu", new List<string> { ex.Message });
-            }
+            return Ok(response);
         }
     }
 }

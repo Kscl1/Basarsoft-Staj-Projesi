@@ -8,33 +8,27 @@ namespace Basarsoft_Staj.Services
 {
     public class PointService : IPointService
     {
-        private readonly IPointRepository _pointRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IGeometryService _geometryService;
         private readonly IMapper _mapper;
 
-        public PointService(IMapper mapper, IPointRepository pointRepository, IGeometryService geometryService)
+        public PointService(IUnitOfWork unitOfWork, IMapper mapper, IGeometryService geometryService)
         {
+            _unitOfWork = unitOfWork;
             _mapper = mapper;
-            _pointRepository = pointRepository;
             _geometryService = geometryService;
         }
 
-        public ApiResponse<List<PointDto>> GetAllPoints()
+        public async Task<ApiResponse<List<PointDto>>> GetAllPointsAsync()
         {
-            var points = _pointRepository.GetAll();
+            var points = await _unitOfWork.Points.GetAllAsync();
             var pointDtos = _mapper.Map<List<PointDto>>(points);
-
-            if (pointDtos.Count == 0)
-            {
-                return ApiResponse<List<PointDto>>.SuccessResult(pointDtos, "Henüz hiç nokta eklenmemiş");
-            }
-
             return ApiResponse<List<PointDto>>.SuccessResult(pointDtos, "Tüm noktalar başarıyla getirildi");
         }
 
-        public ApiResponse<PointDto> GetPointById(int id)
+        public async Task<ApiResponse<PointDto>> GetPointByIdAsync(int id)
         {
-            var point = _pointRepository.GetById(id);
+            var point = await _unitOfWork.Points.GetByIdAsync(id);
             if (point == null)
             {
                 return ApiResponse<PointDto>.ErrorResult($"ID {id} ile nokta bulunamadı");
@@ -43,74 +37,53 @@ namespace Basarsoft_Staj.Services
             return ApiResponse<PointDto>.SuccessResult(pointDto, "Nokta başarıyla getirildi");
         }
 
-        public ApiResponse<PointDto> AddPoint(PointDto PointDto)
+        public async Task<ApiResponse<PointDto>> AddPointAsync(PointDto pointDto)
         {
-            if (PointDto == null)
-            {
-                return ApiResponse<PointDto>.ErrorResult("Nokta bilgisi boş olamaz");
-            }
-
-            if (!_geometryService.IsValidWKT(PointDto.WKT))
+            if (!_geometryService.IsValidWKT(pointDto.WKT))
             {
                 return ApiResponse<PointDto>.ErrorResult("Geçersiz WKT formatı");
             }
 
-            try
-            {
-                var point = _mapper.Map<Point>(PointDto);
-                point.WKT = _geometryService.NormalizeWKT(PointDto.WKT);
+            var point = _mapper.Map<Point>(pointDto);
+            await _unitOfWork.Points.AddAsync(point);
+            await _unitOfWork.CompleteAsync();
 
-                var addedPoint = _pointRepository.Add(point);
-                var addedPointDto = _mapper.Map<PointDto>(addedPoint);
-                return ApiResponse<PointDto>.SuccessResult(addedPointDto, "Nokta başarıyla eklendi");
-            }
-            catch (Exception ex)
-            {
-                return ApiResponse<PointDto>.ErrorResult($"WKT dönüşüm hatası: {ex.Message}");
-            }
+            var addedPointDto = _mapper.Map<PointDto>(point);
+            return ApiResponse<PointDto>.SuccessResult(addedPointDto, "Nokta başarıyla eklendi");
         }
 
-        public ApiResponse<PointDto> UpdatePoint(int id, PointDto PointDto)
+        public async Task<ApiResponse<PointDto>> UpdatePointAsync(int id, PointDto pointDto)
         {
-            if (PointDto == null)
-            {
-                return ApiResponse<PointDto>.ErrorResult("Güncellenecek nokta bilgisi boş olamaz");
-            }
-
-            if (!_geometryService.IsValidWKT(PointDto.WKT))
+            if (!_geometryService.IsValidWKT(pointDto.WKT))
             {
                 return ApiResponse<PointDto>.ErrorResult("Geçersiz WKT formatı");
             }
 
-            try
+            var existingPoint = await _unitOfWork.Points.GetByIdAsync(id);
+            if (existingPoint == null)
             {
-                var point = _mapper.Map<Point>(PointDto);
-                point.WKT = _geometryService.NormalizeWKT(PointDto.WKT);
-
-                var result = _pointRepository.Update(id, point);
-
-                if (result == null)
-                {
-                    return ApiResponse<PointDto>.ErrorResult($"ID {id} ile nokta bulunamadı");
-                }
-
-                var resultDto = _mapper.Map<PointDto>(result);
-                return ApiResponse<PointDto>.SuccessResult(resultDto, "Nokta başarıyla güncellendi");
+                return ApiResponse<PointDto>.ErrorResult($"ID {id} ile nokta bulunamadı");
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<PointDto>.ErrorResult($"WKT dönüşüm hatası: {ex.Message}");
-            }
+
+            _mapper.Map(pointDto, existingPoint);
+            // Update metodu GenericRepository'de zaten _context.Entry(entity).State = EntityState.Modified;
+            // yaptığı için burada tekrar çağırmaya gerek yok. SaveChangesAsync (CompleteAsync) yeterli.
+            await _unitOfWork.CompleteAsync();
+
+            var updatedDto = _mapper.Map<PointDto>(existingPoint);
+            return ApiResponse<PointDto>.SuccessResult(updatedDto, "Nokta başarıyla güncellendi");
         }
 
-        public ApiResponse<bool> DeletePoint(int id)
+        public async Task<ApiResponse<bool>> DeletePointAsync(int id)
         {
-            var success = _pointRepository.Delete(id);
-
-            if (!success)
+            var point = await _unitOfWork.Points.GetByIdAsync(id);
+            if (point == null)
             {
                 return ApiResponse<bool>.ErrorResult($"ID {id} ile nokta bulunamadı");
             }
+
+            _unitOfWork.Points.Remove(point);
+            await _unitOfWork.CompleteAsync();
 
             return ApiResponse<bool>.SuccessResult(true, "Nokta başarıyla silindi");
         }

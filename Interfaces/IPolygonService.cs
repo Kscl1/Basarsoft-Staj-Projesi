@@ -6,10 +6,10 @@ namespace Basarsoft_Staj.Interfaces
 {
     public interface IPolygonService
     {
-        ApiResponse<List<PolygonDto>> GetAllPolygons();
-        ApiResponse<PolygonDto> GetPolygonById(int id);
-        ApiResponse<PolygonDto> AddPolygon(PolygonDto polygonDto);
-        ApiResponse<PolygonDto> UpdatePolygon(int id, PolygonDto polygonDto);
-        ApiResponse<bool> DeletePolygon(int id);
+        Task<ApiResponse<List<PolygonDto>>> GetAllPolygonsAsync();
+        Task<ApiResponse<PolygonDto>> GetPolygonByIdAsync(int id);
+        Task<ApiResponse<PolygonDto>> AddPolygonAsync(PolygonDto polygonDto);
+        Task<ApiResponse<PolygonDto>> UpdatePolygonAsync(int id, PolygonDto polygonDto);
+        Task<ApiResponse<bool>> DeletePolygonAsync(int id);
     }
 }

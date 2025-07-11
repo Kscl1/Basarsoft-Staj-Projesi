@@ -16,74 +16,55 @@ namespace Basarsoft_Staj.Controllers
             _pointService = pointService;
         }
 
-        // tüm noktaları listele
         [HttpGet]
-        public ApiResponse<List<PointDto>> GetAllPoint()
+        public async Task<IActionResult> GetAllPoints()
         {
-            try
-            {
-                return _pointService.GetAllPoints();
-            }
-            catch (Exception ex)
-            {
-                return ApiResponse<List<PointDto>>.ErrorResult("Noktalar getirilirken hata oluştu", new List<string> { ex.Message });
-            }
+            var response = await _pointService.GetAllPointsAsync();
+            return Ok(response);
         }
 
-        // id'ye göre nokta getir
         [HttpGet("{id}")]
-        public ApiResponse<PointDto> GetPointById(int id)
+        public async Task<IActionResult> GetPointById(int id)
         {
-            try
+            var response = await _pointService.GetPointByIdAsync(id);
+            if (!response.Success)
             {
-                return _pointService.GetPointById(id);
+                return NotFound(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<PointDto>.ErrorResult("Nokta getirilirken hata oluştu", new List<string> { ex.Message });
-            }
+            return Ok(response);
         }
 
-        // yeni nokta ekle
         [HttpPost]
-        public ApiResponse<PointDto> AddPoint([FromBody] PointDto PointDto)
+        public async Task<IActionResult> AddPoint([FromBody] PointDto pointDto)
         {
-            try
+            var response = await _pointService.AddPointAsync(pointDto);
+            if (!response.Success)
             {
-                return _pointService.AddPoint(PointDto);
+                return BadRequest(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<PointDto>.ErrorResult("Nokta eklenirken hata oluştu", new List<string> { ex.Message });
-            }
+            return CreatedAtAction(nameof(GetPointById), new { id = response.Data.Id }, response);
         }
 
-        // güncelleme
         [HttpPut("{id}")]
-        public ApiResponse<PointDto> UpdatePoint(int id, [FromBody] PointDto PointDto)
+        public async Task<IActionResult> UpdatePoint(int id, [FromBody] PointDto pointDto)
         {
-            try
+            var response = await _pointService.UpdatePointAsync(id, pointDto);
+            if (!response.Success)
             {
-                return _pointService.UpdatePoint(id, PointDto);
+                return NotFound(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<PointDto>.ErrorResult("Nokta güncellenirken hata oluştu", new List<string> { ex.Message });
-            }
+            return Ok(response);
         }
 
-        // silme
         [HttpDelete("{id}")]
-        public ApiResponse<bool> DeletePoint(int id)
+        public async Task<IActionResult> DeletePoint(int id)
         {
-            try
+            var response = await _pointService.DeletePointAsync(id);
+            if (!response.Success)
             {
-                return _pointService.DeletePoint(id);
+                return NotFound(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<bool>.ErrorResult("Nokta silinirken hata oluştu", new List<string> { ex.Message });
-            }
+            return Ok(response);
         }
     }
 }

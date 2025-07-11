@@ -17,68 +17,54 @@ namespace Basarsoft_Staj.Controllers
         }
 
         [HttpGet]
-        public ApiResponse<List<LineDto>> GetAllLines()
+        public async Task<IActionResult> GetAllLines()
         {
-            try
-            {
-                return _lineService.GetAllLines();
-            }
-            catch (Exception ex)
-            {
-                return ApiResponse<List<LineDto>>.ErrorResult("Çizgiler getirilirken hata oluştu", new List<string> { ex.Message });
-            }
+            var response = await _lineService.GetAllLinesAsync();
+            return Ok(response);
         }
 
         [HttpGet("{id}")]
-        public ApiResponse<LineDto> GetLineById(int id)
+        public async Task<IActionResult> GetLineById(int id)
         {
-            try
+            var response = await _lineService.GetLineByIdAsync(id);
+            if (!response.Success)
             {
-                return _lineService.GetLineById(id);
+                return NotFound(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<LineDto>.ErrorResult("Çizgi getirilirken hata oluştu", new List<string> { ex.Message });
-            }
+            return Ok(response);
         }
 
         [HttpPost]
-        public ApiResponse<LineDto> AddLine([FromBody] LineDto lineDto)
+        public async Task<IActionResult> AddLine([FromBody] LineDto lineDto)
         {
-            try
+            var response = await _lineService.AddLineAsync(lineDto);
+            if (!response.Success)
             {
-                return _lineService.AddLine(lineDto);
+                return BadRequest(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<LineDto>.ErrorResult("Çizgi eklenirken hata oluştu", new List<string> { ex.Message });
-            }
+            return CreatedAtAction(nameof(GetLineById), new { id = response.Data.Id }, response);
         }
 
         [HttpPut("{id}")]
-        public ApiResponse<LineDto> UpdateLine(int id, [FromBody] LineDto lineDto)
+        public async Task<IActionResult> UpdateLine(int id, [FromBody] LineDto lineDto)
         {
-            try
+            var response = await _lineService.UpdateLineAsync(id, lineDto);
+            if (!response.Success)
             {
-                return _lineService.UpdateLine(id, lineDto);
+                return NotFound(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<LineDto>.ErrorResult("Çizgi güncellenirken hata oluştu", new List<string> { ex.Message });
-            }
+            return Ok(response);
         }
 
         [HttpDelete("{id}")]
-        public ApiResponse<bool> DeleteLine(int id)
+        public async Task<IActionResult> DeleteLine(int id)
         {
-            try
+            var response = await _lineService.DeleteLineAsync(id);
+            if (!response.Success)
             {
-                return _lineService.DeleteLine(id);
+                return NotFound(response);
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<bool>.ErrorResult("Çizgi silinirken hata oluştu", new List<string> { ex.Message });
-            }
+            return Ok(response);
         }
     }
 }

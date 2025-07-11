@@ -8,83 +8,82 @@ namespace Basarsoft_Staj.Services
 {
     public class LineService : ILineService
     {
-        private readonly ILineRepository _lineRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IGeometryService _geometryService;
         private readonly IMapper _mapper;
 
-        public LineService(IMapper mapper, ILineRepository lineRepository, IGeometryService geometryService)
+        public LineService(IUnitOfWork unitOfWork, IMapper mapper, IGeometryService geometryService)
         {
+            _unitOfWork = unitOfWork;
             _mapper = mapper;
-            _lineRepository = lineRepository;
             _geometryService = geometryService;
         }
 
-        public ApiResponse<List<LineDto>> GetAllLines()
+        public async Task<ApiResponse<List<LineDto>>> GetAllLinesAsync()
         {
-            var lines = _lineRepository.GetAll();
+            var lines = await _unitOfWork.Lines.GetAllAsync();
             var lineDtos = _mapper.Map<List<LineDto>>(lines);
-            if (lineDtos.Count == 0)
-                return ApiResponse<List<LineDto>>.SuccessResult(lineDtos, "Çizgiler bulunamadı.");
-            return ApiResponse<List<LineDto>>.SuccessResult(lineDtos, "Tüm çizgiler başarıyla alındı.");
+            return ApiResponse<List<LineDto>>.SuccessResult(lineDtos, "Tüm çizgiler başarıyla getirildi");
         }
 
-        public ApiResponse<LineDto> GetLineById(int id)
+        public async Task<ApiResponse<LineDto>> GetLineByIdAsync(int id)
         {
-            var line = _lineRepository.GetById(id);
+            var line = await _unitOfWork.Lines.GetByIdAsync(id);
             if (line == null)
-                return ApiResponse<LineDto>.ErrorResult($"Çizgi {id} bulunamadı.");
+            {
+                return ApiResponse<LineDto>.ErrorResult($"ID {id} ile çizgi bulunamadı");
+            }
             var lineDto = _mapper.Map<LineDto>(line);
-            return ApiResponse<LineDto>.SuccessResult(lineDto, "Çizgi başarıyla alındı.");
+            return ApiResponse<LineDto>.SuccessResult(lineDto, "Çizgi başarıyla getirildi");
         }
 
-        public ApiResponse<LineDto> AddLine(LineDto lineDto)
+        public async Task<ApiResponse<LineDto>> AddLineAsync(LineDto lineDto)
         {
-            if (lineDto == null)
-                return ApiResponse<LineDto>.ErrorResult("Çizgi verisi boş olamaz.");
             if (!_geometryService.IsValidWKT(lineDto.WKT))
-                return ApiResponse<LineDto>.ErrorResult("Geçersiz WKT formatı.");
-            try
             {
-                var line = _mapper.Map<Line>(lineDto);
-                line.WKT = _geometryService.NormalizeWKT(lineDto.WKT);
-                var addedLine = _lineRepository.Add(line);
-                var addedLineDto = _mapper.Map<LineDto>(addedLine);
-                return ApiResponse<LineDto>.SuccessResult(addedLineDto, "Çizgi başarıyla eklendi.");
+                return ApiResponse<LineDto>.ErrorResult("Geçersiz WKT formatı");
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<LineDto>.ErrorResult($"WKT dönüştürme hatası: {ex.Message}");
-            }
+
+            var line = _mapper.Map<Line>(lineDto);
+            await _unitOfWork.Lines.AddAsync(line);
+            await _unitOfWork.CompleteAsync();
+
+            var addedLineDto = _mapper.Map<LineDto>(line);
+            return ApiResponse<LineDto>.SuccessResult(addedLineDto, "Çizgi başarıyla eklendi");
         }
 
-        public ApiResponse<LineDto> UpdateLine(int id, LineDto lineDto)
+        public async Task<ApiResponse<LineDto>> UpdateLineAsync(int id, LineDto lineDto)
         {
-            if (lineDto == null)
-                return ApiResponse<LineDto>.ErrorResult("Çizgi verisi güncellenemez.");
             if (!_geometryService.IsValidWKT(lineDto.WKT))
-                return ApiResponse<LineDto>.ErrorResult("Geçersiz WKT formatı.");
-            try
             {
-                var line = _mapper.Map<Line>(lineDto);
-                line.WKT = _geometryService.NormalizeWKT(lineDto.WKT);
-                var result = _lineRepository.Update(id, line);
-                if (result == null)
-                    return ApiResponse<LineDto>.ErrorResult($"Çizgi {id} bulunamadı.");
-                var resultDto = _mapper.Map<LineDto>(result);
-                return ApiResponse<LineDto>.SuccessResult(resultDto, "Çizgi başarıyla güncellendi.");
+                return ApiResponse<LineDto>.ErrorResult("Geçersiz WKT formatı");
             }
-            catch (Exception ex)
+
+            var existingLine = await _unitOfWork.Lines.GetByIdAsync(id);
+            if (existingLine == null)
             {
-                return ApiResponse<LineDto>.ErrorResult($"WKT dönüştürme hatası: {ex.Message}");
+                return ApiResponse<LineDto>.ErrorResult($"ID {id} ile çizgi bulunamadı");
             }
+
+            _mapper.Map(lineDto, existingLine);
+            await _unitOfWork.CompleteAsync();
+
+            var updatedDto = _mapper.Map<LineDto>(existingLine);
+            return ApiResponse<LineDto>.SuccessResult(updatedDto, "Çizgi başarıyla güncellendi");
         }
 
-        public ApiResponse<bool> DeleteLine(int id)
+        public async Task<ApiResponse<bool>> DeleteLineAsync(int id)
         {
-            var success = _lineRepository.Delete(id);
-            if (!success)
-                return ApiResponse<bool>.ErrorResult($"Çizgi {id} bulunamadı.");
-            return ApiResponse<bool>.SuccessResult(true, "Çizgi başarıyla silindi.");
+            var line = await _unitOfWork.Lines.GetByIdAsync(id);
+            if (line == null)
+            {
+                return ApiResponse<bool>.ErrorResult($"ID {id} ile çizgi bulunamadı");
+            }
+
+            _unitOfWork.Lines.Remove(line);
+            await _unitOfWork.CompleteAsync();
+
+            return ApiResponse<bool>.SuccessResult(true, "Çizgi başarıyla silindi");
         }
     }
 }

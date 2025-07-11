@@ -363,3 +363,5 @@ MigrationBackup/
 FodyWeavers.xsd
 Best_Practices.md
 NOTLAR.md
+/notlar
+/Migrations

@@ -5,10 +5,10 @@ namespace Basarsoft_Staj.Interfaces
 {
     public interface IPointService
     {
-        ApiResponse<List<PointDto>> GetAllPoints();
-        ApiResponse<PointDto> GetPointById(int id);
-        ApiResponse<PointDto> AddPoint(PointDto PointDto);
-        ApiResponse<PointDto> UpdatePoint(int id, PointDto PointDto);
-        ApiResponse<bool> DeletePoint(int id);
+        Task<ApiResponse<List<PointDto>>> GetAllPointsAsync();
+        Task<ApiResponse<PointDto>> GetPointByIdAsync(int id);
+        Task<ApiResponse<PointDto>> AddPointAsync(PointDto pointDto);
+        Task<ApiResponse<PointDto>> UpdatePointAsync(int id, PointDto pointDto);
+        Task<ApiResponse<bool>> DeletePointAsync(int id);
     }
 }

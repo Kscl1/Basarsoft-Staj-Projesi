@@ -5,6 +5,8 @@ using Basarsoft_Staj.Services;
 using Basarsoft_Staj.Validators;
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Basarsoft_Staj.Contexts;
+using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -20,18 +22,22 @@ builder.Services.AddValidatorsFromAssemblyContaining<PolygonDtoValidator>();
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
 // PostgreSQL connection
-builder.Services.AddSingleton<IDBConnection, PostgreSqlConnection>();
-
 // repository
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IPointRepository, PointRepository>();
 builder.Services.AddScoped<ILineRepository, LineRepository>();
 builder.Services.AddScoped<IPolygonRepository, PolygonRepository>();
 
 // service
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IPointService, PointService>();
 builder.Services.AddScoped<ILineService, LineService>();
 builder.Services.AddScoped<IPolygonService, PolygonService>();
 builder.Services.AddScoped<IGeometryService, GeometryService>();
+
+// Entity Framework Core DbContext
+builder.Services.AddDbContext<BasarsoftStajDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
 

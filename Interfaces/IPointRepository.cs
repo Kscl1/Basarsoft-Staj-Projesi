@@ -2,12 +2,10 @@ using Basarsoft_Staj.Models;
 
 namespace Basarsoft_Staj.Interfaces
 {
-    public interface IPointRepository
+    public interface IPointRepository : IGenericRepository<Point>
     {
-        List<Point> GetAll();
-        Point? GetById(int id);
-        Point Add(Point point);
-        Point? Update(int id, Point point);
-        bool Delete(int id);
+        // Bu arayüz, Point entity'sine özel veritabanı işlemleri için bir genişletme noktası sağlar.
+        // Şimdilik Point için özel bir operasyon olmadığından içi boştur.
+        // Tüm temel CRUD işlemleri IGenericRepository<Point> üzerinden gelecektir.
     }
 }

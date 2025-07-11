@@ -8,83 +8,82 @@ namespace Basarsoft_Staj.Services
 {
     public class PolygonService : IPolygonService
     {
-        private readonly IPolygonRepository _polygonRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IGeometryService _geometryService;
         private readonly IMapper _mapper;
 
-        public PolygonService(IMapper mapper, IPolygonRepository polygonRepository, IGeometryService geometryService)
+        public PolygonService(IUnitOfWork unitOfWork, IMapper mapper, IGeometryService geometryService)
         {
+            _unitOfWork = unitOfWork;
             _mapper = mapper;
-            _polygonRepository = polygonRepository;
             _geometryService = geometryService;
         }
 
-        public ApiResponse<List<PolygonDto>> GetAllPolygons()
+        public async Task<ApiResponse<List<PolygonDto>>> GetAllPolygonsAsync()
         {
-            var polygons = _polygonRepository.GetAll();
+            var polygons = await _unitOfWork.Polygons.GetAllAsync();
             var polygonDtos = _mapper.Map<List<PolygonDto>>(polygons);
-            if (polygonDtos.Count == 0)
-                return ApiResponse<List<PolygonDto>>.SuccessResult(polygonDtos, "Poligonlar bulunamadı.");
-            return ApiResponse<List<PolygonDto>>.SuccessResult(polygonDtos, "Tüm poligonlar başarıyla alındı.");
+            return ApiResponse<List<PolygonDto>>.SuccessResult(polygonDtos, "Tüm poligonlar başarıyla getirildi");
         }
 
-        public ApiResponse<PolygonDto> GetPolygonById(int id)
+        public async Task<ApiResponse<PolygonDto>> GetPolygonByIdAsync(int id)
         {
-            var polygon = _polygonRepository.GetById(id);
+            var polygon = await _unitOfWork.Polygons.GetByIdAsync(id);
             if (polygon == null)
-                return ApiResponse<PolygonDto>.ErrorResult($"Poligon {id} bulunamadı.");
+            {
+                return ApiResponse<PolygonDto>.ErrorResult($"ID {id} ile poligon bulunamadı");
+            }
             var polygonDto = _mapper.Map<PolygonDto>(polygon);
-            return ApiResponse<PolygonDto>.SuccessResult(polygonDto, "Poligon başarıyla alındı.");
+            return ApiResponse<PolygonDto>.SuccessResult(polygonDto, "Poligon başarıyla getirildi");
         }
 
-        public ApiResponse<PolygonDto> AddPolygon(PolygonDto polygonDto)
+        public async Task<ApiResponse<PolygonDto>> AddPolygonAsync(PolygonDto polygonDto)
         {
-            if (polygonDto == null)
-                return ApiResponse<PolygonDto>.ErrorResult("Poligon verisi boş olamaz.");
             if (!_geometryService.IsValidWKT(polygonDto.WKT))
-                return ApiResponse<PolygonDto>.ErrorResult("Geçersiz WKT formatı.");
-            try
             {
-                var polygon = _mapper.Map<Polygon>(polygonDto);
-                polygon.WKT = _geometryService.NormalizeWKT(polygonDto.WKT);
-                var addedPolygon = _polygonRepository.Add(polygon);
-                var addedPolygonDto = _mapper.Map<PolygonDto>(addedPolygon);
-                return ApiResponse<PolygonDto>.SuccessResult(addedPolygonDto, "Poligon başarıyla eklendi.");
+                return ApiResponse<PolygonDto>.ErrorResult("Geçersiz WKT formatı");
             }
-            catch (Exception ex)
-            {
-                return ApiResponse<PolygonDto>.ErrorResult($"WKT dönüştürme hatası: {ex.Message}");
-            }
+
+            var polygon = _mapper.Map<Polygon>(polygonDto);
+            await _unitOfWork.Polygons.AddAsync(polygon);
+            await _unitOfWork.CompleteAsync();
+
+            var addedPolygonDto = _mapper.Map<PolygonDto>(polygon);
+            return ApiResponse<PolygonDto>.SuccessResult(addedPolygonDto, "Poligon başarıyla eklendi");
         }
 
-        public ApiResponse<PolygonDto> UpdatePolygon(int id, PolygonDto polygonDto)
+        public async Task<ApiResponse<PolygonDto>> UpdatePolygonAsync(int id, PolygonDto polygonDto)
         {
-            if (polygonDto == null)
-                return ApiResponse<PolygonDto>.ErrorResult("Poligon verisi güncellenemez.");
             if (!_geometryService.IsValidWKT(polygonDto.WKT))
-                return ApiResponse<PolygonDto>.ErrorResult("Geçersiz WKT formatı.");
-            try
             {
-                var polygon = _mapper.Map<Polygon>(polygonDto);
-                polygon.WKT = _geometryService.NormalizeWKT(polygonDto.WKT);
-                var result = _polygonRepository.Update(id, polygon);
-                if (result == null)
-                    return ApiResponse<PolygonDto>.ErrorResult($"Poligon {id} bulunamadı.");
-                var resultDto = _mapper.Map<PolygonDto>(result);
-                return ApiResponse<PolygonDto>.SuccessResult(resultDto, "Poligon başarıyla güncellendi.");
+                return ApiResponse<PolygonDto>.ErrorResult("Geçersiz WKT formatı");
             }
-            catch (Exception ex)
+
+            var existingPolygon = await _unitOfWork.Polygons.GetByIdAsync(id);
+            if (existingPolygon == null)
             {
-                return ApiResponse<PolygonDto>.ErrorResult($"WKT dönüştürme hatası: {ex.Message}");
+                return ApiResponse<PolygonDto>.ErrorResult($"ID {id} ile poligon bulunamadı");
             }
+
+            _mapper.Map(polygonDto, existingPolygon);
+            await _unitOfWork.CompleteAsync();
+
+            var updatedDto = _mapper.Map<PolygonDto>(existingPolygon);
+            return ApiResponse<PolygonDto>.SuccessResult(updatedDto, "Poligon başarıyla güncellendi");
         }
 
-        public ApiResponse<bool> DeletePolygon(int id)
+        public async Task<ApiResponse<bool>> DeletePolygonAsync(int id)
         {
-            var success = _polygonRepository.Delete(id);
-            if (!success)
-                return ApiResponse<bool>.ErrorResult($"Poligon {id} bulunamadı.");
-            return ApiResponse<bool>.SuccessResult(true, "Poligon başarıyla silindi.");
+            var polygon = await _unitOfWork.Polygons.GetByIdAsync(id);
+            if (polygon == null)
+            {
+                return ApiResponse<bool>.ErrorResult($"ID {id} ile poligon bulunamadı");
+            }
+
+            _unitOfWork.Polygons.Remove(polygon);
+            await _unitOfWork.CompleteAsync();
+
+            return ApiResponse<bool>.SuccessResult(true, "Poligon başarıyla silindi");
         }
     }
 }
