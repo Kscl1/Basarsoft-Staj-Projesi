@@ -10,5 +10,8 @@ namespace Basarsoft_Staj.Models
 
         [Required(ErrorMessage = "WKT bilgisi boş olamaz")]
         public string WKT { get; set; } = string.Empty; // "POLYGON((30 10, 40 40, 20 40, 10 20, 30 10))"
+
+        // Geometry alanı, NetTopologySuite ile uyumlu
+        public NetTopologySuite.Geometries.Geometry? Geometry { get; set; }
     }
 }

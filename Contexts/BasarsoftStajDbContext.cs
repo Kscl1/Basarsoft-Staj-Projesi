@@ -19,18 +19,22 @@ namespace Basarsoft_Staj.Contexts
             base.OnModelCreating(modelBuilder);
 
             // Point entity konfigürasyonu
+
             modelBuilder.Entity<Point>(entity =>
             {
                 entity.Property(p => p.Name).IsRequired().HasMaxLength(100);
                 entity.Property(p => p.WKT).IsRequired();
-                entity.Property(p => p.WKT).IsRequired();
+                // Geometry alanı için NetTopologySuite
+                entity.Property(p => p.Geometry).HasColumnType("geometry(Point,4326)");
             });
 
             // Line entity konfigürasyonu
+
             modelBuilder.Entity<Line>(entity =>
             {
                 entity.Property(l => l.Name).IsRequired().HasMaxLength(100);
                 entity.Property(l => l.WKT).IsRequired();
+                entity.Property(l => l.Geometry).HasColumnType("geometry(LineString,4326)");
             });
 
             // Polygon entity konfigürasyonu
@@ -38,6 +42,7 @@ namespace Basarsoft_Staj.Contexts
             {
                 entity.Property(p => p.Name).IsRequired().HasMaxLength(100);
                 entity.Property(p => p.WKT).IsRequired();
+                entity.Property(p => p.Geometry).HasColumnType("geometry(Polygon,4326)");
             });
         }
     }

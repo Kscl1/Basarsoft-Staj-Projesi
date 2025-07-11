@@ -37,7 +37,11 @@ builder.Services.AddScoped<IGeometryService, GeometryService>();
 
 // Entity Framework Core DbContext
 builder.Services.AddDbContext<BasarsoftStajDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        x => x.UseNetTopologySuite()
+    )
+);
 
 builder.Services.AddControllers();
 

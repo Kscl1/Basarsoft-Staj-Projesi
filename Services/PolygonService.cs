@@ -45,6 +45,8 @@ namespace Basarsoft_Staj.Services
             }
 
             var polygon = _mapper.Map<Polygon>(polygonDto);
+            // Geometry alanını otomatik doldur
+            polygon.Geometry = _geometryService.ParseWKT(polygonDto.WKT);
             await _unitOfWork.Polygons.AddAsync(polygon);
             await _unitOfWork.CompleteAsync();
 
@@ -66,6 +68,8 @@ namespace Basarsoft_Staj.Services
             }
 
             _mapper.Map(polygonDto, existingPolygon);
+            // Geometry alanını otomatik doldur
+            existingPolygon.Geometry = _geometryService.ParseWKT(polygonDto.WKT);
             await _unitOfWork.CompleteAsync();
 
             var updatedDto = _mapper.Map<PolygonDto>(existingPolygon);

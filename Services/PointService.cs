@@ -45,6 +45,8 @@ namespace Basarsoft_Staj.Services
             }
 
             var point = _mapper.Map<Point>(pointDto);
+            // Geometry alanını otomatik doldur
+            point.Geometry = _geometryService.ParseWKT(pointDto.WKT);
             await _unitOfWork.Points.AddAsync(point);
             await _unitOfWork.CompleteAsync();
 
@@ -66,8 +68,8 @@ namespace Basarsoft_Staj.Services
             }
 
             _mapper.Map(pointDto, existingPoint);
-            // Update metodu GenericRepository'de zaten _context.Entry(entity).State = EntityState.Modified;
-            // yaptığı için burada tekrar çağırmaya gerek yok. SaveChangesAsync (CompleteAsync) yeterli.
+            // Geometry alanını otomatik doldur
+            existingPoint.Geometry = _geometryService.ParseWKT(pointDto.WKT);
             await _unitOfWork.CompleteAsync();
 
             var updatedDto = _mapper.Map<PointDto>(existingPoint);

@@ -11,5 +11,8 @@ namespace Basarsoft_Staj.Models
 
         [Required(ErrorMessage = "WKT bilgisi boş olamaz")]
         public string WKT { get; set; } = string.Empty; // "LINESTRING(30 10, 10 30, 40 40)"
+
+        // Geometry alanı, NetTopologySuite ile uyumlu
+        public NetTopologySuite.Geometries.Geometry? Geometry { get; set; }
     }
 }
