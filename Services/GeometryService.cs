@@ -68,6 +68,7 @@ namespace Basarsoft_Staj.Services
             );
         }
 
+       
         public Geometry? ParseWKT(string wkt)
         {
             return WktValidationHelper.ExecuteWktOperation(

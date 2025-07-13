@@ -45,7 +45,6 @@ namespace Basarsoft_Staj.Services
             }
 
             var line = _mapper.Map<Line>(lineDto);
-            // Geometry alanını otomatik doldur
             line.Geometry = _geometryService.ParseWKT(lineDto.WKT);
             await _unitOfWork.Lines.AddAsync(line);
             await _unitOfWork.CompleteAsync();
@@ -68,7 +67,6 @@ namespace Basarsoft_Staj.Services
             }
 
             _mapper.Map(lineDto, existingLine);
-            // Geometry alanını otomatik doldur
             existingLine.Geometry = _geometryService.ParseWKT(lineDto.WKT);
             await _unitOfWork.CompleteAsync();
 
