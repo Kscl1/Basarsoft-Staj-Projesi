@@ -78,6 +78,17 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
     });
     initialMap.addInteraction(select);
 
+    select.on('select', (event) => {
+      const selectedFeatures = event.selected;
+      if (selectedFeatures.length > 0) {
+        const feature = selectedFeatures[0];
+        const properties = feature.getProperties();
+        console.log('Seçilen Özellik:', properties);
+        // Burada seçilen özelliğin detaylarını göstermek için bir UI elemanı kullanabiliriz
+        alert(`Seçilen Özellik:\nAdı: ${properties.name || 'Yok'}\nAçıklama: ${properties.description || 'Yok'}`);
+      }
+    });
+
     const modify = new Modify({
       source: vectorSourceRef.current,
       features: select.getFeatures(),
@@ -214,14 +225,14 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
   };
 
   return (
-    <div>
+    <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', overflow: 'auto' }}>
       <div style={{ marginBottom: '10px' }}>
         <button onClick={() => addInteraction('Point')}>Nokta Çiz</button>
         <button onClick={() => addInteraction('LineString')}>Çizgi Çiz</button>
         <button onClick={() => addInteraction('Polygon')}>Poligon Çiz</button>
         <button onClick={() => { if (map && drawInteraction) map.removeInteraction(drawInteraction); setDrawInteraction(null); }}>Çizimi Durdur</button>
       </div>
-      <div ref={mapRef} style={{ width: '100%', height: '500px' }} />
+      <div ref={mapRef} style={{ width: '100%', height: '100%', flexGrow: 1 }} />
     </div>
   );
 };

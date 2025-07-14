@@ -1,14 +1,17 @@
 #root {
-  /* Haritanın tam genişlikte görünmesi için bu stilleri kaldırıyoruz veya sıfırlıyoruz */
-  max-width: none;
+  width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
-  text-align: left; /* Metin hizalamasını sola çekiyoruz */
+  text-align: left;
 }
 
 .App {
   font-family: Arial, sans-serif;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* App div'inin tüm yüksekliği kaplamasını sağlar */
 }
 
 h1 {
