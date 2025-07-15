@@ -12,7 +12,18 @@ import { click } from 'ol/events/condition';
 import type { Type as GeometryType } from 'ol/geom/Geometry';
 import { Style, Fill, Stroke, Circle as CircleStyle } from 'ol/style';
 import 'ol/ol.css';
-import { fetchPoints, fetchLines, fetchPolygons, addPoint, addLine, addPolygon, updatePoint, updateLine, updatePolygon, intersectsGeometry } from './apiService';
+import { 
+  fetchPoints, 
+  fetchLines, 
+  fetchPolygons, 
+  addPoint, 
+  addLine, 
+  addPolygon, 
+  updatePoint, 
+  updateLine, 
+  updatePolygon, 
+  intersectsGeometry 
+} from './apiService';
 
 interface MapComponentProps {
   center: [number, number];
@@ -23,17 +34,18 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
   const mapRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Map | null>(null);
   const [drawInteraction, setDrawInteraction] = useState<Draw | null>(null);
+  const [currentDrawType, setCurrentDrawType] = useState<GeometryType | null>(null); // Yeni state
   const [isIntersectMode, setIsIntersectMode] = useState(false);
   const [selectedFeatures, setSelectedFeatures] = useState<any[]>([]);
   const [intersectResult, setIntersectResult] = useState<string | null>(null);
   const vectorSourceRef = useRef(new VectorSource());
   const highlightSourceRef = useRef(new VectorSource());
 
+  // Harita başlatma
   useEffect(() => {
     if (!mapRef.current) return;
 
     const initialCenter = fromLonLat(center);
-
     const initialMap = new Map({
       target: mapRef.current,
       layers: [
@@ -49,7 +61,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
 
     const vectorLayer = new VectorLayer({
       source: vectorSourceRef.current,
-      style: (feature: any) => { // Geçici olarak any kullanıyorum
+      style: (feature: any) => {
         const geometryType = feature.getGeometry()?.getType();
         if (geometryType === 'Point') {
           return new Style({
@@ -72,14 +84,14 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
         return undefined;
       },
     });
-    initialMap.addLayer(vectorLayer); 
 
-    // Vurgulama katmanı - seçilen geometriler için
+    initialMap.addLayer(vectorLayer);
+
     const highlightLayer = new VectorLayer({
       source: highlightSourceRef.current,
       style: new Style({
-        fill: new Fill({ color: 'rgba(255, 255, 0, 0.6)' }), // Sarı vurgulama
-        stroke: new Stroke({ color: '#ff0000', width: 3 }), // Kırmızı kenarlık
+        fill: new Fill({ color: 'rgba(255, 255, 0, 0.6)' }),
+        stroke: new Stroke({ color: '#ff0000', width: 3 }),
         image: new CircleStyle({
           radius: 8,
           fill: new Fill({ color: 'rgba(255, 255, 0, 0.8)' }),
@@ -87,10 +99,11 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
         }),
       }),
     });
-    initialMap.addLayer(highlightLayer); // Vurgulama katmanını ekle
 
+    initialMap.addLayer(highlightLayer);
     setMap(initialMap);
 
+    // Seçim etkileşimi
     const select = new Select({
       condition: click,
       layers: [vectorLayer],
@@ -99,20 +112,14 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
 
     select.on('select', (event) => {
       const selectedFeatures = event.selected;
-      
       if (isIntersectMode) {
-        // Kesişim modunda seçilen geometrileri topla
         if (selectedFeatures.length > 0) {
           const feature = selectedFeatures[0];
-          
-          // Seçilen geometriyi vurgula
           const clonedFeature = feature.clone();
           highlightSourceRef.current.addFeature(clonedFeature);
-          
           setSelectedFeatures(prev => {
             const newSelected = [...prev, feature];
             if (newSelected.length >= 2) {
-              // İki geometri seçildiğinde kesişim kontrolü yap
               handleIntersectionCheck(newSelected[0], newSelected[1]);
               return [];
             }
@@ -120,16 +127,17 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
           });
         }
       } else {
-        // Normal mod - özellik detaylarını göster
         if (selectedFeatures.length > 0) {
           const feature = selectedFeatures[0];
           const properties = feature.getProperties();
-          console.log('Seçilen Özellik:', properties);
-          alert(`Seçilen Özellik:\nAdı: ${properties.name || 'Yok'}\nAçıklama: ${properties.description || 'Yok'}`);
+          alert(`Seçilen Özellik:
+Adı: ${properties.name || 'Yok'}
+Açıklama: ${properties.description || 'Yok'}`);
         }
       }
     });
 
+    // Düzenleme etkileşimi
     const modify = new Modify({
       source: vectorSourceRef.current,
       features: select.getFeatures(),
@@ -137,16 +145,15 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
     initialMap.addInteraction(modify);
 
     modify.on('modifyend', async (event) => {
-      event.features.forEach(async (feature: any) => { 
+      event.features.forEach(async (feature: any) => {
         const wktFormat = new WKT();
         const wkt = wktFormat.writeFeature(feature, {
           dataProjection: 'EPSG:4326',
           featureProjection: 'EPSG:3857',
         });
-
         const geometryType = feature.getGeometry()?.getType();
-        const id = feature.getId(); // Düzenlenen özelliğin ID'si
-        const name = `${geometryType} - ${new Date().toLocaleString()}`; 
+        const id = feature.getId();
+        const name = `${geometryType} - ${new Date().toLocaleString()}`;
 
         try {
           if (id) {
@@ -167,12 +174,13 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
       });
     });
 
-    const wktFormat = new WKT();
-
+    // Verileri haritaya ekle
     const addFeaturesToMap = async () => {
       const pointsData = await fetchPoints();
       const linesData = await fetchLines();
       const polygonsData = await fetchPolygons();
+
+      const wktFormat = new WKT();
 
       pointsData.forEach((p: any) => {
         if (p.wkt) {
@@ -224,17 +232,21 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
     };
   }, [center, zoom, isIntersectMode]);
 
+  // Çizim etkileşimi ekle
   const addInteraction = (type: GeometryType) => {
     if (map) {
       if (drawInteraction) {
         map.removeInteraction(drawInteraction);
       }
+      
       const draw = new Draw({
         source: vectorSourceRef.current,
         type: type,
       });
+      
       map.addInteraction(draw);
       setDrawInteraction(draw);
+      setCurrentDrawType(type); // Yeni state'i güncelle
 
       draw.on('drawend', async (event) => {
         const feature = event.feature;
@@ -243,29 +255,23 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
           dataProjection: 'EPSG:4326',
           featureProjection: 'EPSG:3857',
         });
-
         const geometryType = feature.getGeometry()?.getType();
-        
-        // Kullanıcıdan geometri adı al
+
         let geometryName: string | null = '';
         const geometryTypeText = geometryType === 'Point' ? 'Nokta' :
                                geometryType === 'LineString' ? 'Çizgi' : 'Poligon';
-        
+                               
         while (!geometryName || geometryName.trim() === '') {
           geometryName = prompt(`${geometryTypeText} adını girin:`);
-          
-          // Kullanıcı iptal ederse varsayılan isim kullan
           if (geometryName === null) {
             geometryName = `${geometryTypeText} - ${new Date().toLocaleString()}`;
             break;
           }
-          
-          // Boş string girerse tekrar sor
           if (geometryName.trim() === '') {
             alert('Lütfen geçerli bir isim girin!');
           }
         }
-        
+
         const name = geometryName.trim();
 
         try {
@@ -277,53 +283,45 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
             await addPolygon({ name, wkt });
           }
           
-          // Başarı mesajı göster
           alert(`✅ ${geometryTypeText} "${name}" başarıyla eklendi!`);
           console.log(`${geometryType} başarıyla eklendi!`);
-          
         } catch (error) {
           console.error(`Error adding ${geometryType}:`, error);
           alert(`❌ ${geometryTypeText} eklenirken bir hata oluştu!`);
         }
+        
+        // Çizim tamamlandığında state'leri sıfırla
+        setCurrentDrawType(null);
       });
     }
   };
 
+  // Kesişim kontrolü
   const handleIntersectionCheck = async (feature1: any, feature2: any) => {
     try {
       const wktFormat = new WKT();
-      
-      // İlk geometriyi WKT formatına çevir
       const wkt1 = wktFormat.writeFeature(feature1, {
         dataProjection: 'EPSG:4326',
         featureProjection: 'EPSG:3857',
       });
-      
-      // İkinci geometriyi WKT formatına çevir
       const wkt2 = wktFormat.writeFeature(feature2, {
         dataProjection: 'EPSG:4326',
         featureProjection: 'EPSG:3857',
       });
-      
+
       console.log('Kesişim kontrolü yapılıyor...', { wkt1, wkt2 });
-      
-      // Backend'den kesişim kontrolü yap
       const intersects = await intersectsGeometry(wkt1, wkt2);
       
       const resultMessage = intersects
         ? "✅ Seçilen geometriler kesişiyor!"
         : "❌ Seçilen geometriler kesişmiyor.";
-      
+        
       setIntersectResult(resultMessage);
-      
-      // Sonucu alert ile de göster
       alert(resultMessage);
       
-      // Kesişim modunu kapat ve vurgulamaları temizle
       setIsIntersectMode(false);
       setSelectedFeatures([]);
       highlightSourceRef.current.clear();
-      
     } catch (error) {
       console.error('Kesişim kontrolü hatası:', error);
       alert('❌ Kesişim kontrolü sırasında bir hata oluştu!');
@@ -334,19 +332,21 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
     }
   };
 
+  // Kesişim modunu aç/kapat
   const toggleIntersectMode = () => {
     setIsIntersectMode(!isIntersectMode);
     setSelectedFeatures([]);
     setIntersectResult(null);
-    highlightSourceRef.current.clear(); // Vurgulamaları temizle
+    highlightSourceRef.current.clear();
     
-    // Çizim etkileşimini kapat
     if (map && drawInteraction) {
       map.removeInteraction(drawInteraction);
       setDrawInteraction(null);
+      setCurrentDrawType(null);
     }
   };
 
+  // Vurgulamaları temizle
   const clearHighlights = () => {
     highlightSourceRef.current.clear();
     setSelectedFeatures([]);
@@ -354,70 +354,222 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
   };
 
   return (
-    <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', overflow: 'auto' }}>
-      <div style={{ marginBottom: '10px' }}>
-        <button onClick={() => addInteraction('Point')}>Nokta Çiz</button>
-        <button onClick={() => addInteraction('LineString')}>Çizgi Çiz</button>
-        <button onClick={() => addInteraction('Polygon')}>Poligon Çiz</button>
-        <button onClick={() => { if (map && drawInteraction) map.removeInteraction(drawInteraction); setDrawInteraction(null); }}>Çizimi Durdur</button>
-        <button
-          onClick={toggleIntersectMode}
-          style={{
-            backgroundColor: isIntersectMode ? '#ff6b6b' : '#4ecdc4',
-            color: 'white',
-            marginLeft: '10px'
-          }}
-        >
-          {isIntersectMode ? 'Kesişim Modunu Kapat' : 'Kesişim Kontrolü'}
-        </button>
-        {(selectedFeatures.length > 0 || intersectResult) && (
-          <button
-            onClick={clearHighlights}
+    <div style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      height: '100%',
+      fontFamily: 'Arial, sans-serif'
+    }}>
+      {/* Toolbar */}
+      <div style={{ 
+        backgroundColor: '#f8f9fa', 
+        padding: '12px', 
+        borderBottom: '1px solid #dee2e6',
+        marginBottom: '16px',
+        borderRadius: '8px',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+      }}>
+        <div style={{ 
+          display: 'flex', 
+          flexWrap: 'wrap', 
+          gap: '8px',
+          alignItems: 'center'
+        }}>
+          <button 
+            onClick={() => addInteraction('Point')}
             style={{
+              padding: '8px 16px',
+              backgroundColor: currentDrawType === 'Point' ? '#007bff' : '#e9ecef',
+              color: currentDrawType === 'Point' ? 'white' : '#495057',
+              border: '1px solid #ced4da',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontWeight: '500',
+              transition: 'all 0.2s'
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'Point' ? '#0056b3' : '#dee2e6'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'Point' ? '#007bff' : '#e9ecef'}
+          >
+            Nokta Çiz
+          </button>
+          
+          <button 
+            onClick={() => addInteraction('LineString')}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: currentDrawType === 'LineString' ? '#28a745' : '#e9ecef',
+              color: currentDrawType === 'LineString' ? 'white' : '#495057',
+              border: '1px solid #ced4da',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontWeight: '500',
+              transition: 'all 0.2s'
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'LineString' ? '#1e7e34' : '#dee2e6'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'LineString' ? '#28a745' : '#e9ecef'}
+          >
+            Çizgi Çiz
+          </button>
+          
+          <button 
+            onClick={() => addInteraction('Polygon')}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: currentDrawType === 'Polygon' ? '#6f42c1' : '#e9ecef',
+              color: currentDrawType === 'Polygon' ? 'white' : '#495057',
+              border: '1px solid #ced4da',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontWeight: '500',
+              transition: 'all 0.2s'
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'Polygon' ? '#5a32a3' : '#dee2e6'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'Polygon' ? '#6f42c1' : '#e9ecef'}
+          >
+            Poligon Çiz
+          </button>
+          
+          <button 
+            onClick={() => { 
+              if (map && drawInteraction) {
+                map.removeInteraction(drawInteraction);
+                setDrawInteraction(null);
+                setCurrentDrawType(null);
+              }
+            }}
+            style={{
+              padding: '8px 16px',
               backgroundColor: '#6c757d',
               color: 'white',
-              marginLeft: '5px'
+              border: '1px solid #6c757d',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontWeight: '500',
+              transition: 'all 0.2s'
             }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#545b62'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#6c757d'}
           >
-            Seçimleri Temizle
+            Çizimi Durdur
           </button>
-        )}
+          
+          <button
+            onClick={toggleIntersectMode}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: isIntersectMode ? '#dc3545' : '#ffc107',
+              color: isIntersectMode ? 'white' : '#212529',
+              border: '1px solid ' + (isIntersectMode ? '#dc3545' : '#ffc107'),
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontWeight: '500',
+              transition: 'all 0.2s',
+              marginLeft: '8px'
+            }}
+            onMouseOver={(e) => e.currentTarget.style.backgroundColor = isIntersectMode ? '#c82333' : '#e0a800'}
+            onMouseOut={(e) => e.currentTarget.style.backgroundColor = isIntersectMode ? '#dc3545' : '#ffc107'}
+          >
+            {isIntersectMode ? 'Kesişim Modunu Kapat' : 'Kesişim Kontrolü'}
+          </button>
+          
+          {(selectedFeatures.length > 0 || intersectResult) && (
+            <button
+              onClick={clearHighlights}
+              style={{
+                padding: '8px 16px',
+                backgroundColor: '#343a40',
+                color: 'white',
+                border: '1px solid #343a40',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontWeight: '500',
+                transition: 'all 0.2s',
+                marginLeft: '8px'
+              }}
+              onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#23272b'}
+              onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#343a40'}
+            >
+              Seçimleri Temizle
+            </button>
+          )}
+        </div>
       </div>
-      
+
+      {/* Kesişim Modu Bilgisi */}
       {isIntersectMode && (
         <div style={{
-          marginBottom: '10px',
-          padding: '10px',
-          backgroundColor: '#e8f4f8',
-          borderRadius: '4px',
-          fontSize: '14px'
+          backgroundColor: '#d1ecf1',
+          border: '1px solid #bee5eb',
+          borderRadius: '6px',
+          padding: '12px',
+          marginBottom: '16px'
         }}>
-          <strong>🎯 Kesişim Modu Aktif:</strong> Kesişimini kontrol etmek istediğiniz iki geometriyi sırayla tıklayın.
-          <br />
-          <small>
-            Seçilen geometri sayısı: {selectedFeatures.length}/2
-            {selectedFeatures.length > 0 && ' • Sarı ile vurgulanan geometriler seçildi'}
-          </small>
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center',
+            fontWeight: '600',
+            color: '#0c5460'
+          }}>
+            <span style={{ marginRight: '8px' }}>🎯</span>
+            <span>Kesişim Modu Aktif</span>
+          </div>
+          <p style={{ 
+            fontSize: '14px', 
+            color: '#0c5460',
+            margin: '8px 0 0 0'
+          }}>
+            Kesişimini kontrol etmek istediğiniz iki geometriyi sırayla tıklayın.
+          </p>
+          <div style={{ 
+            marginTop: '8px', 
+            fontSize: '13px', 
+            color: '#0c5460'
+          }}>
+            Seçilen geometri sayısı: <span style={{ fontWeight: '600' }}>{selectedFeatures.length}/2</span>
+            {selectedFeatures.length > 0 && (
+              <span style={{ marginLeft: '8px' }}>• Sarı ile vurgulanan geometriler seçildi</span>
+            )}
+          </div>
         </div>
       )}
-      
+
+      {/* Kesişim Sonucu */}
       {intersectResult && (
         <div style={{
-          marginBottom: '10px',
-          padding: '10px',
+          borderRadius: '6px',
+          padding: '12px',
+          marginBottom: '16px',
           backgroundColor: intersectResult.includes('✅') ? '#d4edda' :
                           intersectResult.includes('❌') ? '#f8d7da' : '#fff3cd',
-          borderRadius: '4px',
-          fontSize: '14px',
-          fontWeight: 'bold',
-          border: `2px solid ${intersectResult.includes('✅') ? '#28a745' :
-                              intersectResult.includes('❌') ? '#dc3545' : '#ffc107'}`
+          border: `1px solid ${intersectResult.includes('✅') ? '#c3e6cb' :
+                              intersectResult.includes('❌') ? '#f5c6cb' : '#ffeaa7'}`,
+          color: intersectResult.includes('✅') ? '#155724' :
+                 intersectResult.includes('❌') ? '#721c24' : '#856404'
         }}>
-          {intersectResult}
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center',
+            fontWeight: '600'
+          }}>
+            <span style={{ marginRight: '8px' }}>
+              {intersectResult.includes('✅') ? '✅' : 
+               intersectResult.includes('❌') ? '❌' : '⚠️'}
+            </span>
+            <span>{intersectResult}</span>
+          </div>
         </div>
       )}
-      
-      <div ref={mapRef} style={{ width: '100%', height: '100%', flexGrow: 1 }} />
+
+      {/* Harita */}
+      <div 
+        ref={mapRef} 
+        style={{ 
+          flexGrow: 1, 
+          borderRadius: '8px', 
+          overflow: 'hidden',
+          boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+        }} 
+      />
     </div>
   );
 };
