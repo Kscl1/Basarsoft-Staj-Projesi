@@ -21,6 +21,7 @@ namespace Basarsoft_Staj.Contexts
             // Point entity konfigürasyonu
             modelBuilder.Entity<Point>(entity =>
             {
+                entity.Property(p => p.Id).ValueGeneratedOnAdd();
                 entity.Property(p => p.Name).IsRequired().HasMaxLength(100);
                 entity.Property(p => p.WKT).IsRequired();
                 entity.Property(p => p.Geometry).HasColumnType("geometry(Point,4326)");
@@ -29,6 +30,7 @@ namespace Basarsoft_Staj.Contexts
             // Line entity konfigürasyonu
             modelBuilder.Entity<Line>(entity =>
             {
+                entity.Property(l => l.Id).ValueGeneratedOnAdd();
                 entity.Property(l => l.Name).IsRequired().HasMaxLength(100);
                 entity.Property(l => l.WKT).IsRequired();
                 entity.Property(l => l.Geometry).HasColumnType("geometry(LineString,4326)");
@@ -37,6 +39,7 @@ namespace Basarsoft_Staj.Contexts
             // Polygon entity konfigürasyonu
             modelBuilder.Entity<Models.Polygon>(entity =>
             {
+                entity.Property(p => p.Id).ValueGeneratedOnAdd();
                 entity.Property(p => p.Name).IsRequired().HasMaxLength(100);
                 entity.Property(p => p.WKT).IsRequired();
                 entity.Property(p => p.Geometry).HasColumnType("geometry(Polygon,4326)");

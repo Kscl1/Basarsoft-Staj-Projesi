@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'https://localhost:7028/api'; // Backend API'sinin adresi
+const API_BASE_URL = 'http://localhost:5262/api'; // Backend API'sinin adresi
 
 // Veri çekme fonksiyonları
 export const fetchPoints = async () => {
@@ -91,6 +91,20 @@ export const updatePolygon = async (id: number, polygonData: { name: string, wkt
     return response.data.data;
   } catch (error) {
     console.error("Poligon güncellenirken hata oluştu:", error);
+    throw error;
+  }
+};
+
+// Mekansal sorgu fonksiyonları
+export const intersectsGeometry = async (geometry1WKT: string, geometry2WKT: string) => {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/Geometry/Intersects`, {
+      geometry1WKT,
+      geometry2WKT,
+    });
+    return response.data.data; // true/false değeri dönecek
+  } catch (error) {
+    console.error("Kesişim kontrolü yapılırken hata oluştu:", error);
     throw error;
   }
 };
