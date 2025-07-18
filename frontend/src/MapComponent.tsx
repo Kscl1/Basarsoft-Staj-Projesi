@@ -34,7 +34,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ center, zoom }) => {
   const mapRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Map | null>(null);
   const [drawInteraction, setDrawInteraction] = useState<Draw | null>(null);
-  const [currentDrawType, setCurrentDrawType] = useState<GeometryType | null>(null); // Yeni state
+  const [currentDrawType, setCurrentDrawType] = useState<GeometryType | null>(null);
   const [isIntersectMode, setIsIntersectMode] = useState(false);
   const [selectedFeatures, setSelectedFeatures] = useState<any[]>([]);
   const [intersectResult, setIntersectResult] = useState<string | null>(null);
@@ -246,7 +246,7 @@ Açıklama: ${properties.description || 'Yok'}`);
       
       map.addInteraction(draw);
       setDrawInteraction(draw);
-      setCurrentDrawType(type); // Yeni state'i güncelle
+      setCurrentDrawType(type);
 
       draw.on('drawend', async (event) => {
         const feature = event.feature;
@@ -290,7 +290,6 @@ Açıklama: ${properties.description || 'Yok'}`);
           alert(`❌ ${geometryTypeText} eklenirken bir hata oluştu!`);
         }
         
-        // Çizim tamamlandığında state'leri sıfırla
         setCurrentDrawType(null);
       });
     }
@@ -357,219 +356,523 @@ Açıklama: ${properties.description || 'Yok'}`);
     <div style={{ 
       display: 'flex', 
       flexDirection: 'column', 
-      height: '100%',
-      fontFamily: 'Arial, sans-serif'
+      height: '100vh', // Full viewport height
+      fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif",
+      backgroundColor: '#f0f2f5'
     }}>
-      {/* Toolbar */}
-      <div style={{ 
-        backgroundColor: '#f8f9fa', 
-        padding: '12px', 
-        borderBottom: '1px solid #dee2e6',
-        marginBottom: '16px',
-        borderRadius: '8px',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+      {/* Header */}
+      <div style={{
+        background: 'linear-gradient(90deg, #4f46e5, #7c3aed)',
+        color: 'white',
+        padding: '15px 25px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)'
       }}>
-        <div style={{ 
-          display: 'flex', 
-          flexWrap: 'wrap', 
-          gap: '8px',
-          alignItems: 'center'
-        }}>
+        <h1 style={{ fontSize: '1.4rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px' }}>
+          🌍 Basarsoft Staj Projesi - Harita
+        </h1>
+        <div style={{ display: 'flex', gap: '10px' }}>
           <button 
-            onClick={() => addInteraction('Point')}
             style={{
-              padding: '8px 16px',
-              backgroundColor: currentDrawType === 'Point' ? '#007bff' : '#e9ecef',
-              color: currentDrawType === 'Point' ? 'white' : '#495057',
-              border: '1px solid #ced4da',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontWeight: '500',
-              transition: 'all 0.2s'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'Point' ? '#0056b3' : '#dee2e6'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'Point' ? '#007bff' : '#e9ecef'}
-          >
-            Nokta Çiz
-          </button>
-          
-          <button 
-            onClick={() => addInteraction('LineString')}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: currentDrawType === 'LineString' ? '#28a745' : '#e9ecef',
-              color: currentDrawType === 'LineString' ? 'white' : '#495057',
-              border: '1px solid #ced4da',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontWeight: '500',
-              transition: 'all 0.2s'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'LineString' ? '#1e7e34' : '#dee2e6'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'LineString' ? '#28a745' : '#e9ecef'}
-          >
-            Çizgi Çiz
-          </button>
-          
-          <button 
-            onClick={() => addInteraction('Polygon')}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: currentDrawType === 'Polygon' ? '#6f42c1' : '#e9ecef',
-              color: currentDrawType === 'Polygon' ? 'white' : '#495057',
-              border: '1px solid #ced4da',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontWeight: '500',
-              transition: 'all 0.2s'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'Polygon' ? '#5a32a3' : '#dee2e6'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = currentDrawType === 'Polygon' ? '#6f42c1' : '#e9ecef'}
-          >
-            Poligon Çiz
-          </button>
-          
-          <button 
-            onClick={() => { 
-              if (map && drawInteraction) {
-                map.removeInteraction(drawInteraction);
-                setDrawInteraction(null);
-                setCurrentDrawType(null);
-              }
-            }}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#6c757d',
+              background: 'rgba(255, 255, 255, 0.15)',
               color: 'white',
-              border: '1px solid #6c757d',
-              borderRadius: '4px',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              padding: '6px 14px',
+              borderRadius: '6px',
+              fontWeight: 500,
               cursor: 'pointer',
-              fontWeight: '500',
-              transition: 'all 0.2s'
+              transition: 'all 0.25s ease',
+              backdropFilter: 'blur(4px)'
             }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#545b62'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#6c757d'}
+            onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.25)'}
+            onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'}
           >
-            Çizimi Durdur
+            ⚙️ Ayarlar
           </button>
-          
-          <button
-            onClick={toggleIntersectMode}
+          <button 
             style={{
-              padding: '8px 16px',
-              backgroundColor: isIntersectMode ? '#dc3545' : '#ffc107',
-              color: isIntersectMode ? 'white' : '#212529',
-              border: '1px solid ' + (isIntersectMode ? '#dc3545' : '#ffc107'),
-              borderRadius: '4px',
+              background: 'rgba(255, 255, 255, 0.15)',
+              color: 'white',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              padding: '6px 14px',
+              borderRadius: '6px',
+              fontWeight: 500,
               cursor: 'pointer',
-              fontWeight: '500',
-              transition: 'all 0.2s',
-              marginLeft: '8px'
+              transition: 'all 0.25s ease',
+              backdropFilter: 'blur(4px)'
             }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = isIntersectMode ? '#c82333' : '#e0a800'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = isIntersectMode ? '#dc3545' : '#ffc107'}
+            onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.25)'}
+            onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'}
           >
-            {isIntersectMode ? 'Kesişim Modunu Kapat' : 'Kesişim Kontrolü'}
+            👤 Profil
           </button>
-          
-          {(selectedFeatures.length > 0 || intersectResult) && (
-            <button
-              onClick={clearHighlights}
-              style={{
-                padding: '8px 16px',
-                backgroundColor: '#343a40',
-                color: 'white',
-                border: '1px solid #343a40',
-                borderRadius: '4px',
-                cursor: 'pointer',
-                fontWeight: '500',
-                transition: 'all 0.2s',
-                marginLeft: '8px'
-              }}
-              onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#23272b'}
-              onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#343a40'}
-            >
-              Seçimleri Temizle
-            </button>
-          )}
         </div>
       </div>
 
-      {/* Kesişim Modu Bilgisi */}
-      {isIntersectMode && (
+      {/* Main Content Area */}
+      <div style={{
+        display: 'flex',
+        flex: 1,
+        padding: '20px',
+        gap: '20px',
+        overflow: 'hidden'
+      }}>
+        {/* Control Panel (Sidebar) */}
         <div style={{
-          backgroundColor: '#d1ecf1',
-          border: '1px solid #bee5eb',
-          borderRadius: '6px',
-          padding: '12px',
-          marginBottom: '16px'
+          width: '280px',
+          background: '#f8fafc',
+          borderRadius: '12px',
+          padding: '20px',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.03)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '25px',
+          border: '1px solid #e2e8f0',
+          overflowY: 'auto'
         }}>
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center',
-            fontWeight: '600',
-            color: '#0c5460'
-          }}>
-            <span style={{ marginRight: '8px' }}>🎯</span>
-            <span>Kesişim Modu Aktif</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h2 style={{
+              fontSize: '1.05rem',
+              fontWeight: 600,
+              color: '#475569',
+              paddingBottom: '8px',
+              borderBottom: '1px solid #e2e8f0'
+            }}>
+              📍 Çizim Araçları
+            </h2>
+            <button 
+              onClick={() => addInteraction('Point')}
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: currentDrawType === 'Point' 
+                  ? 'linear-gradient(to right, #4f46e5, #6366f1)' 
+                  : 'white',
+                color: currentDrawType === 'Point' ? 'white' : '#334155',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                if (currentDrawType !== 'Point') {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+                  e.currentTarget.style.borderColor = '#cbd5e1';
+                }
+              }}
+              onMouseOut={(e) => {
+                if (currentDrawType !== 'Point') {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+                  e.currentTarget.style.borderColor = '#e2e8f0';
+                }
+              }}
+            >
+              <span>📍</span> Nokta Çiz
+            </button>
+            
+            <button 
+              onClick={() => addInteraction('LineString')}
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: currentDrawType === 'LineString' 
+                  ? 'linear-gradient(to right, #10b981, #34d399)' 
+                  : 'white',
+                color: currentDrawType === 'LineString' ? 'white' : '#334155',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                if (currentDrawType !== 'LineString') {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+                  e.currentTarget.style.borderColor = '#cbd5e1';
+                }
+              }}
+              onMouseOut={(e) => {
+                if (currentDrawType !== 'LineString') {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+                  e.currentTarget.style.borderColor = '#e2e8f0';
+                }
+              }}
+            >
+              <span>📏</span> Çizgi Çiz
+            </button>
+            
+            <button 
+              onClick={() => addInteraction('Polygon')}
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: currentDrawType === 'Polygon' 
+                  ? 'linear-gradient(to right, #f59e0b, #fbbf24)' 
+                  : 'white',
+                color: currentDrawType === 'Polygon' ? 'white' : '#334155',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                if (currentDrawType !== 'Polygon') {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+                  e.currentTarget.style.borderColor = '#cbd5e1';
+                }
+              }}
+              onMouseOut={(e) => {
+                if (currentDrawType !== 'Polygon') {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+                  e.currentTarget.style.borderColor = '#e2e8f0';
+                }
+              }}
+            >
+              <span>⬜</span> Poligon Çiz
+            </button>
+            
+            <button 
+              onClick={() => { 
+                if (map && drawInteraction) {
+                  map.removeInteraction(drawInteraction);
+                  setDrawInteraction(null);
+                  setCurrentDrawType(null);
+                }
+              }}
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: 'linear-gradient(to right, #64748b, #94a3b8)',
+                color: 'white',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+              }}
+            >
+              <span>⏹️</span> Çizimi Durdur
+            </button>
           </div>
-          <p style={{ 
-            fontSize: '14px', 
-            color: '#0c5460',
-            margin: '8px 0 0 0'
-          }}>
-            Kesişimini kontrol etmek istediğiniz iki geometriyi sırayla tıklayın.
-          </p>
-          <div style={{ 
-            marginTop: '8px', 
-            fontSize: '13px', 
-            color: '#0c5460'
-          }}>
-            Seçilen geometri sayısı: <span style={{ fontWeight: '600' }}>{selectedFeatures.length}/2</span>
-            {selectedFeatures.length > 0 && (
-              <span style={{ marginLeft: '8px' }}>• Sarı ile vurgulanan geometriler seçildi</span>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h2 style={{
+              fontSize: '1.05rem',
+              fontWeight: 600,
+              color: '#475569',
+              paddingBottom: '8px',
+              borderBottom: '1px solid #e2e8f0'
+            }}>
+              🔍 Analiz Araçları
+            </h2>
+            <button
+              onClick={toggleIntersectMode}
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: isIntersectMode 
+                  ? 'linear-gradient(to right, #ef4444, #f87171)' 
+                  : 'linear-gradient(to right, #0ea5e9, #38bdf8)',
+                color: 'white',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+              }}
+            >
+              <span>🔍</span> {isIntersectMode ? 'Kesişim Modunu Kapat' : 'Kesişim Kontrolü'}
+            </button>
+            
+            <button 
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: 'white',
+                color: '#334155',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+                e.currentTarget.style.borderColor = '#cbd5e1';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+                e.currentTarget.style.borderColor = '#e2e8f0';
+              }}
+            >
+              <span>📏</span> Mesafe Ölç
+            </button>
+            
+            <button 
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: 'white',
+                color: '#334155',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+                e.currentTarget.style.borderColor = '#cbd5e1';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+                e.currentTarget.style.borderColor = '#e2e8f0';
+              }}
+            >
+              <span>📐</span> Alan Hesapla
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <h2 style={{
+              fontSize: '1.05rem',
+              fontWeight: 600,
+              color: '#475569',
+              paddingBottom: '8px',
+              borderBottom: '1px solid #e2e8f0'
+            }}>
+              📂 Veri Yönetimi
+            </h2>
+            <button 
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: 'white',
+                color: '#334155',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+                e.currentTarget.style.borderColor = '#cbd5e1';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+                e.currentTarget.style.borderColor = '#e2e8f0';
+              }}
+            >
+              <span>💾</span> Katmanlar
+            </button>
+            
+            <button 
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: 'white',
+                color: '#334155',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+                e.currentTarget.style.borderColor = '#cbd5e1';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+                e.currentTarget.style.borderColor = '#e2e8f0';
+              }}
+            >
+              <span>📤</span> Dışa Aktar
+            </button>
+            
+            <button 
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.03)',
+                background: 'white',
+                color: '#334155',
+                border: '1px solid #e2e8f0'
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.08)';
+                e.currentTarget.style.borderColor = '#cbd5e1';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.03)';
+                e.currentTarget.style.borderColor = '#e2e8f0';
+              }}
+            >
+              <span>📥</span> İçe Aktar
+            </button>
+          </div>
+        </div>
+
+        {/* Map Area Container */}
+        <div style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px'
+        }}>
+          {/* Info Panels */}
+          <div style={{ display: 'flex', gap: '15px' }}>
+            {isIntersectMode && (
+              <div style={{
+                flex: 1,
+                padding: '16px',
+                borderRadius: '12px',
+                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.02)',
+                fontSize: '0.9rem',
+                lineHeight: 1.5,
+                border: '1px solid #bfdbfe',
+                background: 'rgba(219, 234, 254, 0.6)',
+                color: '#1e40af',
+                backdropFilter: 'blur(10px)'
+              }}>
+                <h3 style={{
+                  fontSize: '1rem',
+                  fontWeight: 600,
+                  marginBottom: '8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  🎯 Kesişim Modu
+                </h3>
+                <p>Kesişimini kontrol etmek istediğiniz iki geometriyi sırayla seçin.</p>
+                <p style={{ marginTop: '8px', fontSize: '0.85rem' }}>
+                  <strong>Seçilen geometri sayısı:</strong> {selectedFeatures.length}/2
+                  {selectedFeatures.length > 0 && (
+                    <span style={{ marginLeft: '8px' }}>• Sarı ile vurgulanan geometriler seçildi</span>
+                  )}
+                </p>
+              </div>
+            )}
+            
+            {intersectResult && (
+              <div style={{
+                flex: 1,
+                padding: '16px',
+                borderRadius: '12px',
+                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.02)',
+                fontSize: '0.9rem',
+                lineHeight: 1.5,
+                border: `1px solid ${intersectResult.includes('✅') ? '#bbf7d0' : '#fecaca'}`,
+                background: intersectResult.includes('✅') 
+                  ? 'rgba(220, 252, 231, 0.6)' 
+                  : 'rgba(254, 226, 226, 0.6)',
+                color: intersectResult.includes('✅') ? '#166534' : '#991b1b',
+                backdropFilter: 'blur(10px)'
+              }}>
+                <h3 style={{
+                  fontSize: '1rem',
+                  fontWeight: 600,
+                  marginBottom: '8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  {intersectResult.includes('✅') ? '✅ İşlem Başarılı' : '❌ İşlem Başarısız'}
+                </h3>
+                <p>{intersectResult.replace('✅ ', '').replace('❌ ', '')}</p>
+              </div>
             )}
           </div>
-        </div>
-      )}
 
-      {/* Kesişim Sonucu */}
-      {intersectResult && (
-        <div style={{
-          borderRadius: '6px',
-          padding: '12px',
-          marginBottom: '16px',
-          backgroundColor: intersectResult.includes('✅') ? '#d4edda' :
-                          intersectResult.includes('❌') ? '#f8d7da' : '#fff3cd',
-          border: `1px solid ${intersectResult.includes('✅') ? '#c3e6cb' :
-                              intersectResult.includes('❌') ? '#f5c6cb' : '#ffeaa7'}`,
-          color: intersectResult.includes('✅') ? '#155724' :
-                 intersectResult.includes('❌') ? '#721c24' : '#856404'
-        }}>
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center',
-            fontWeight: '600'
+          {/* Map Wrapper */}
+          <div style={{
+            flex: 1,
+            background: '#e2e8f0',
+            borderRadius: '12px',
+            overflow: 'hidden',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)'
           }}>
-            <span style={{ marginRight: '8px' }}>
-              {intersectResult.includes('✅') ? '✅' : 
-               intersectResult.includes('❌') ? '❌' : '⚠️'}
-            </span>
-            <span>{intersectResult}</span>
+            <div 
+              ref={mapRef} 
+              style={{ 
+                width: '100%', 
+                height: '100%' 
+              }} 
+            />
           </div>
         </div>
-      )}
-
-      {/* Harita */}
-      <div 
-        ref={mapRef} 
-        style={{ 
-          flexGrow: 1, 
-          borderRadius: '8px', 
-          overflow: 'hidden',
-          boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
-        }} 
-      />
+      </div>
     </div>
   );
 };

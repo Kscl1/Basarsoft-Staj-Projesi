@@ -21,7 +21,6 @@ function App() {
 
   return (
     <div className="App">
-      <h1>Basarsoft Staj Projesi - Harita</h1>
       <MapComponent center={[0, 0]} zoom={2} />
     </div>
   );
