@@ -783,95 +783,94 @@ Açıklama: ${properties.description || 'Yok'}`);
           </div>
         </div>
 
-        {/* Map Area Container */}
-        <div style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '20px'
-        }}>
-          {/* Info Panels */}
-          <div style={{ display: 'flex', gap: '15px' }}>
-            {isIntersectMode && (
-              <div style={{
-                flex: 1,
-                padding: '16px',
-                borderRadius: '12px',
-                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.02)',
-                fontSize: '0.9rem',
-                lineHeight: 1.5,
-                border: '1px solid #bfdbfe',
-                background: 'rgba(219, 234, 254, 0.6)',
-                color: '#1e40af',
-                backdropFilter: 'blur(10px)'
-              }}>
-                <h3 style={{
-                  fontSize: '1rem',
-                  fontWeight: 600,
-                  marginBottom: '8px',
+                    {/* Map Area Container */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {/* Map Wrapper */}
+            <div style={{
+              position: 'relative', // *** Bu satır önemli ***
+              flex: 1,
+              background: '#e2e8f0',
+              borderRadius: '12px',
+              overflow: 'hidden',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)'
+            }}>
+              {/* OpenLayers Harita */}
+              <div 
+                ref={mapRef} 
+                style={{ 
+                  width: '100%', 
+                  height: '100%' 
+                }} 
+              />
+              {/* Info Panels Overlay - Haritanın Üzerinde */}
+              {(isIntersectMode || intersectResult) && (
+                <div style={{
+                  position: 'absolute',
+                  top: 16,
+                  left: 16,
+                  zIndex: 10, // Haritanın üzerinde olacak
                   display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px'
+                  flexDirection: 'column',
+                  gap: '8px',
                 }}>
-                  🎯 Kesişim Modu
-                </h3>
-                <p>Kesişimini kontrol etmek istediğiniz iki geometriyi sırayla seçin.</p>
-                <p style={{ marginTop: '8px', fontSize: '0.85rem' }}>
-                  <strong>Seçilen geometri sayısı:</strong> {selectedFeatures.length}/2
-                  {selectedFeatures.length > 0 && (
-                    <span style={{ marginLeft: '8px' }}>• Sarı ile vurgulanan geometriler seçildi</span>
+                  {/* Kesişim Modu Paneli */}
+                  {isIntersectMode && (
+                    <div style={{
+                      padding: '12px',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                      fontSize: '0.85rem',
+                      lineHeight: 1.4,
+                      border: '1px solid #bfdbfe',
+                      background: 'rgba(219, 234, 254, 0.9)', // Hafif opak
+                      color: '#1e40af',
+                      maxWidth: '300px',
+                    }}>
+                      <h3 style={{ fontSize: '0.95rem', fontWeight: 600, marginBottom: '5px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        🎯 Kesişim Modu
+                      </h3>
+                      <p>Kesişimini kontrol etmek istediğiniz iki geometriyi sırayla seçin.</p>
+                      <p style={{ marginTop: '6px', fontSize: '0.8rem' }}>
+                        <strong>Seçilen:</strong> {selectedFeatures.length}/2
+                        {selectedFeatures.length > 0 && (
+                          <span style={{ display: 'block', marginTop: '4px' }}>• Sarı ile vurgulanan geometriler seçildi</span>
+                        )}
+                      </p>
+                    </div>
                   )}
-                </p>
-              </div>
-            )}
-            
-            {intersectResult && (
-              <div style={{
-                flex: 1,
-                padding: '16px',
-                borderRadius: '12px',
-                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.02)',
-                fontSize: '0.9rem',
-                lineHeight: 1.5,
-                border: `1px solid ${intersectResult.includes('✅') ? '#bbf7d0' : '#fecaca'}`,
-                background: intersectResult.includes('✅') 
-                  ? 'rgba(220, 252, 231, 0.6)' 
-                  : 'rgba(254, 226, 226, 0.6)',
-                color: intersectResult.includes('✅') ? '#166534' : '#991b1b',
-                backdropFilter: 'blur(10px)'
-              }}>
-                <h3 style={{
-                  fontSize: '1rem',
-                  fontWeight: 600,
-                  marginBottom: '8px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px'
-                }}>
-                  {intersectResult.includes('✅') ? '✅ İşlem Başarılı' : '❌ İşlem Başarısız'}
-                </h3>
-                <p>{intersectResult.replace('✅ ', '').replace('❌ ', '')}</p>
-              </div>
-            )}
-          </div>
 
-          {/* Map Wrapper */}
-          <div style={{
-            flex: 1,
-            background: '#e2e8f0',
-            borderRadius: '12px',
-            overflow: 'hidden',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)'
-          }}>
-            <div 
-              ref={mapRef} 
-              style={{ 
-                width: '100%', 
-                height: '100%' 
-              }} 
-            />
+                  {/* Sonuç Paneli */}
+                  {intersectResult && (
+                    <div style={{
+                      padding: '12px',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                      fontSize: '0.85rem',
+                      lineHeight: 1.4,
+                      border: `1px solid ${intersectResult.includes('✅') ? '#bbf7d0' : '#fecaca'}`,
+                      background: intersectResult.includes('✅')
+                        ? 'rgba(220, 252, 231, 0.9)'
+                        : 'rgba(254, 226, 226, 0.9)',
+                      color: intersectResult.includes('✅') ? '#166534' : '#991b1b',
+                      maxWidth: '300px',
+                    }}>
+                      <h3 style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        marginBottom: '5px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}>
+                        {intersectResult.includes('✅') ? '✅ İşlem Başarılı' : '❌ İşlem Başarısız'}
+                      </h3>
+                      <p>{intersectResult.replace('✅ ', '').replace('❌ ', '')}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
       </div>
     </div>
   );
