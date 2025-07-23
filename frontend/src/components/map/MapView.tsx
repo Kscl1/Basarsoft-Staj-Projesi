@@ -9,6 +9,7 @@ interface MapViewProps {
   zoom: number;
   isIntersectMode: boolean;
   drawType: import('ol/geom/Geometry').Type | null;
+  isEditMode?: boolean; // New prop to control editing
   onFeatureSelectedForIntersect: (feature: any) => void;
   onFeatureSelectedForInfo: (feature: any) => void;
   onDrawEnd: (feature: any, geometryType: import('ol/geom/Geometry').Type) => void;

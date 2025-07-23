@@ -1,5 +1,5 @@
 // src/hooks/useMap.ts
-import { useRef } from 'react';
+import { useRef, useEffect } from 'react';
 import Map from 'ol/Map';
 import VectorSource from 'ol/source/Vector';
 import VectorLayer from 'ol/layer/Vector'; 
@@ -11,6 +11,7 @@ interface UseMapProps {
   zoom: number;
   isIntersectMode: boolean;
   drawType: import('ol/geom/Geometry').Type | null;
+  isEditMode?: boolean; // New prop to control editing
   onFeatureSelectedForIntersect: (feature: any) => void;
   onFeatureSelectedForInfo: (feature: any) => void;
   onDrawEnd: (feature: any, geometryType: import('ol/geom/Geometry').Type) => void;
@@ -34,6 +35,7 @@ const useMap = ({
   zoom,
   isIntersectMode,
   drawType,
+  isEditMode = false, // Default to false - read-only mode
   onFeatureSelectedForIntersect,
   onFeatureSelectedForInfo,
   onDrawEnd,
@@ -73,20 +75,27 @@ const useMap = ({
   });
 
   // Harita etkileşimleri hook'u
-  useMapInteractions({
+  const { clearHighlights, clearSelection } = useMapInteractions({
     map: mapInstanceRef.current,
     vectorSource: vectorSourceRef.current,
     highlightSource: highlightSourceRef.current,
-    // VectorLayer ve HighlightLayer nesnelerini geç
     vectorLayer: vectorLayerRef.current,
-    highlightLayer: highlightLayerRef.current,
     isIntersectMode,
     drawType,
+    isEditMode, // Pass the edit mode to control modification behavior
     onFeatureSelectedForIntersect,
     onFeatureSelectedForInfo,
     onDrawEnd,
     onFeatureModified,
   });
+
+  // Clear highlights and selections when intersection mode is disabled
+  useEffect(() => {
+    if (!isIntersectMode) {
+      clearHighlights();
+      clearSelection();
+    }
+  }, [isIntersectMode, clearHighlights, clearSelection]);
 
   return {
     mapRef,

@@ -12,9 +12,9 @@ interface UseMapInteractionsProps {
   vectorSource: VectorSource;
   highlightSource: VectorSource;
   vectorLayer: VectorLayer<VectorSource> | null;
-  highlightLayer: VectorLayer<VectorSource> | null;
   isIntersectMode: boolean;
   drawType: GeometryType | null;
+  isEditMode?: boolean; // New prop to control editing
   onFeatureSelectedForIntersect: (feature: MapFeature) => void;
   onFeatureSelectedForInfo: (feature: MapFeature) => void;
   onDrawEnd: (feature: MapFeature, geometryType: GeometryType) => void;
@@ -31,9 +31,9 @@ const useMapInteractions = ({
   vectorSource,
   highlightSource,
   vectorLayer,
-  highlightLayer, // ilerde kullancam
   isIntersectMode,
   drawType,
+  isEditMode = false, // Default to false - no editing allowed
   onFeatureSelectedForIntersect,
   onFeatureSelectedForInfo,
   onDrawEnd,
@@ -111,15 +111,17 @@ const useMapInteractions = ({
     map.addInteraction(select);
     selectInteractionRef.current = select;
 
-    // Create modify interaction
-    const modify = new Modify({
-      source: vectorSource,
-      features: select.getFeatures(),
-    });
-    
-    modify.on('modifyend', handleModifyEnd);
-    map.addInteraction(modify);
-    modifyInteractionRef.current = modify;
+    // Create modify interaction ONLY if editing is enabled
+    if (isEditMode) {
+      const modify = new Modify({
+        source: vectorSource,
+        features: select.getFeatures(),
+      });
+      
+      modify.on('modifyend', handleModifyEnd);
+      map.addInteraction(modify);
+      modifyInteractionRef.current = modify;
+    }
 
     // Cleanup function
     return () => {
@@ -134,7 +136,7 @@ const useMapInteractions = ({
         modifyInteractionRef.current = null;
       }
     };
-  }, [map, vectorSource, vectorLayer, handleSelect, handleModifyEnd]);
+  }, [map, vectorSource, vectorLayer, isEditMode, handleSelect, handleModifyEnd]);
 
   // Setup draw interaction (changes based on drawType)
   useEffect(() => {
