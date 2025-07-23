@@ -5,7 +5,7 @@ interface AppLayoutProps {
   mapView: ReactNode;
   infoPanel?: ReactNode; // Opsiyonel
   modal?: ReactNode; // Opsiyonel
-  children?: ReactNode; // Diğer içerikler (örneğin, footer)
+  children?: ReactNode;
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({

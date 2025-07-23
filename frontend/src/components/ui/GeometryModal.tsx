@@ -1,17 +1,6 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import type { Type as GeometryType } from 'ol/geom/Geometry';
-
-interface GeometryModalProps {
-  isOpen: boolean;
-  geometryType: GeometryType | null;
-  name: string;
-  description: string;
-  isNameError: boolean;
-  onNameChange: (name: string) => void;
-  onDescriptionChange: (description: string) => void;
-  onClose: () => void;
-  onSave: () => void;
-}
+import type { GeometryModalProps } from '../../types';
 
 const GeometryModal: React.FC<GeometryModalProps> = ({
   isOpen,
@@ -24,6 +13,72 @@ const GeometryModal: React.FC<GeometryModalProps> = ({
   onClose,
   onSave,
 }) => {
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  // Focus name input when modal opens
+  useEffect(() => {
+    if (isOpen && nameInputRef.current) {
+      // Small delay to ensure modal is fully rendered
+      const timeoutId = setTimeout(() => {
+        nameInputRef.current?.focus();
+      }, 100);
+      
+      return () => clearTimeout(timeoutId);
+    }
+  }, [isOpen]);
+
+  // Handle escape key
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener('keydown', handleEscape);
+      // Prevent body scroll when modal is open
+      document.body.style.overflow = 'hidden';
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen, onClose]);
+
+  // Handle form submission with Enter key
+  const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
+    if (event.key === 'Enter' && event.ctrlKey) {
+      event.preventDefault();
+      onSave();
+    }
+  }, [onSave]);
+
+  // Handle overlay click
+  const handleOverlayClick = useCallback((event: React.MouseEvent) => {
+    if (event.target === event.currentTarget) {
+      onClose();
+    }
+  }, [onClose]);
+
+  // Prevent content click from bubbling
+  const handleContentClick = useCallback((event: React.MouseEvent) => {
+    event.stopPropagation();
+  }, []);
+
+  // Input change handlers with validation
+  const handleNameChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    onNameChange(value);
+  }, [onNameChange]);
+
+  const handleDescriptionChange = useCallback((event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = event.target.value;
+    onDescriptionChange(value);
+  }, [onDescriptionChange]);
+
   if (!isOpen || !geometryType) {
     return null;
   }
@@ -61,19 +116,25 @@ const GeometryModal: React.FC<GeometryModalProps> = ({
         zIndex: 1000,
         backdropFilter: 'blur(2px)',
       }}
-      onClick={onClose} // Overlay'a tıklayınca kapanır
+      onClick={handleOverlayClick}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
     >
       <div
+        ref={modalRef}
         style={{
           backgroundColor: 'white',
           borderRadius: '16px',
           boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-          width: '100%',
+          width: '90%',
           maxWidth: '420px',
+          maxHeight: '90vh',
           overflow: 'hidden',
           animation: 'modalOpen 0.3s ease-out forwards',
         }}
-        onClick={(e) => e.stopPropagation()} // İçeriğe tıklanınca kapanmaz
+        onClick={handleContentClick}
+        onKeyDown={handleKeyDown}
       >
         <style>
           {`
@@ -100,7 +161,7 @@ const GeometryModal: React.FC<GeometryModalProps> = ({
           }}
         >
           <span>{getTypeIcon(geometryType)}</span>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>
+          <h2 id="modal-title" style={{ fontSize: '1.25rem', fontWeight: 600 }}>
             Yeni {getTypeText(geometryType)} Ekle
           </h2>
         </div>
@@ -110,17 +171,19 @@ const GeometryModal: React.FC<GeometryModalProps> = ({
               İsim *
             </label>
             <input
+              ref={nameInputRef}
               type="text"
               id="geometry-name"
               className="form-control"
               placeholder="Geometri için bir isim girin"
               value={name}
-              onChange={(e) => onNameChange(e.target.value)}
+              onChange={handleNameChange}
               style={{
                 width: '100%',
-                padding: '12px 14px',
+                padding: '12px 16px',
                 border: `1px solid ${isNameError ? '#e11d48' : '#cbd5e1'}`, // Hata varsa kırmızı border
                 borderRadius: '8px',
+                boxSizing: 'border-box',
                 fontSize: '1rem',
                 transition: 'border-color 0.2s, box-shadow 0.2s',
               }}
@@ -149,12 +212,13 @@ const GeometryModal: React.FC<GeometryModalProps> = ({
               className="form-control"
               placeholder="Bu geometri hakkında ek bilgiler..."
               value={description}
-              onChange={(e) => onDescriptionChange(e.target.value)}
+              onChange={handleDescriptionChange}
               style={{
                 width: '100%',
-                padding: '12px 14px',
+                padding: '12px 16px',
                 border: '1px solid #cbd5e1',
                 borderRadius: '8px',
+                boxSizing: 'border-box',
                 fontSize: '1rem',
                 transition: 'border-color 0.2s, box-shadow 0.2s',
                 minHeight: '100px',

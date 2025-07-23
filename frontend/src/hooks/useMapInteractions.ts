@@ -1,33 +1,37 @@
-// src/hooks/useMapInteractions.ts
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import type Map from 'ol/Map';
 import type VectorSource from 'ol/source/Vector';
-import type VectorLayer from 'ol/layer/Vector'; // VectorLayer import edildi
+import type VectorLayer from 'ol/layer/Vector';
 import { Draw, Modify, Select } from 'ol/interaction';
 import { click } from 'ol/events/condition';
 import type { Type as GeometryType } from 'ol/geom/Geometry';
+import type { MapFeature } from '../types';
 
 interface UseMapInteractionsProps {
   map: Map | null;
   vectorSource: VectorSource;
   highlightSource: VectorSource;
-  // VectorLayer ve HighlightLayer nesneleri eklendi
   vectorLayer: VectorLayer<VectorSource> | null;
   highlightLayer: VectorLayer<VectorSource> | null;
   isIntersectMode: boolean;
   drawType: GeometryType | null;
-  onFeatureSelectedForIntersect: (feature: any) => void;
-  onFeatureSelectedForInfo: (feature: any) => void;
-  onDrawEnd: (feature: any, geometryType: GeometryType) => void;
-  onFeatureModified: (feature: any, geometryType: string, id: number | undefined, name: string) => void;
+  onFeatureSelectedForIntersect: (feature: MapFeature) => void;
+  onFeatureSelectedForInfo: (feature: MapFeature) => void;
+  onDrawEnd: (feature: MapFeature, geometryType: GeometryType) => void;
+  onFeatureModified: (
+    feature: MapFeature,
+    geometryType: string,
+    id: number | undefined,
+    name: string
+  ) => void;
 }
 
 const useMapInteractions = ({
   map,
   vectorSource,
   highlightSource,
-  vectorLayer, // Yeni prop
-  highlightLayer, // Yeni prop
+  vectorLayer,
+  highlightLayer, // ilerde kullancam
   isIntersectMode,
   drawType,
   onFeatureSelectedForIntersect,
@@ -35,119 +39,128 @@ const useMapInteractions = ({
   onDrawEnd,
   onFeatureModified,
 }: UseMapInteractionsProps) => {
-  // isIntersectMode değerini bir ref'te sakla
+  
+  // Refs for interactions
+  const selectInteractionRef = useRef<Select | null>(null);
+  const modifyInteractionRef = useRef<Modify | null>(null);
+  const drawInteractionRef = useRef<Draw | null>(null);
+  
+  // Ref for current mode to avoid stale closures
   const isIntersectModeRef = useRef(isIntersectMode);
   useEffect(() => {
     isIntersectModeRef.current = isIntersectMode;
   }, [isIntersectMode]);
 
-  // Draw interaction ref
-  const drawInteractionRef = useRef<Draw | null>(null);
+  // Stable callback for select events
+  const handleSelect = useCallback((event: any) => {
+    const selectedFeatures = event.selected;
+    if (selectedFeatures.length === 0) return;
 
-  // Harita etkileşimlerini yönet
+    const feature = selectedFeatures[0] as MapFeature;
+    
+    if (isIntersectModeRef.current) {
+      // Clone feature for highlight to avoid modifying original
+      const clonedFeature = feature.clone();
+      highlightSource.addFeature(clonedFeature);
+      onFeatureSelectedForIntersect(feature);
+    } else {
+      onFeatureSelectedForInfo(feature);
+    }
+  }, [highlightSource, onFeatureSelectedForIntersect, onFeatureSelectedForInfo]);
+
+  // Stable callback for modify events
+  const handleModifyEnd = useCallback((event: any) => {
+    event.features.forEach((feature: MapFeature) => {
+      const geometryType = feature.getGeometry()?.getType();
+      const properties = feature.getProperties();
+      const id = properties.id;
+      const name = properties.name || `${geometryType} - ${new Date().toLocaleString()}`;
+
+      onFeatureModified(feature, geometryType || 'Unknown', id, name);
+    });
+  }, [onFeatureModified]);
+
+  // Stable callback for draw end events
+  const handleDrawEnd = useCallback((event: any, currentDrawType: GeometryType) => {
+    const feature = event.feature as MapFeature;
+    onDrawEnd(feature, currentDrawType);
+  }, [onDrawEnd]);
+
+  // Setup select and modify interactions (persistent)
   useEffect(() => {
-    if (!map || !vectorLayer) return; // vectorLayer null ise işlem yapma
+    if (!map || !vectorLayer) return;
 
-    // 1. Seçim Etkileşimi (Select)
-    // layers seçeneğinde vectorLayer nesnesini doğrudan kullan
+    // Cleanup existing interactions
+    if (selectInteractionRef.current) {
+      selectInteractionRef.current.un('select', handleSelect);
+      map.removeInteraction(selectInteractionRef.current);
+    }
+    if (modifyInteractionRef.current) {
+      modifyInteractionRef.current.un('modifyend', handleModifyEnd);
+      map.removeInteraction(modifyInteractionRef.current);
+    }
+
+    // Create select interaction
     const select = new Select({
       condition: click,
-      layers: [vectorLayer], // Doğru katman referansı
+      layers: [vectorLayer],
+      style: null,
     });
+    
+    select.on('select', handleSelect);
     map.addInteraction(select);
+    selectInteractionRef.current = select;
 
-    // Select event listener
-    const onSelect = (event: any) => {
-      const selectedFeatures = event.selected;
-      if (isIntersectModeRef.current) {
-        if (selectedFeatures.length > 0) {
-          const feature = selectedFeatures[0];
-          const clonedFeature = feature.clone();
-          highlightSource.addFeature(clonedFeature);
-          onFeatureSelectedForIntersect(feature);
-        }
-      } else {
-        if (selectedFeatures.length > 0) {
-          const feature = selectedFeatures[0];
-          onFeatureSelectedForInfo(feature);
-        }
-      }
-    };
-    select.on('select', onSelect);
-
-    // 2. Düzenleme Etkileşimi (Modify)
+    // Create modify interaction
     const modify = new Modify({
       source: vectorSource,
       features: select.getFeatures(),
     });
+    
+    modify.on('modifyend', handleModifyEnd);
     map.addInteraction(modify);
-
-    // Modify event listener
-    const onModifyEnd = (event: any) => {
-      event.features.forEach((feature: any) => {
-        const geometryType = feature.getGeometry()?.getType();
-        const id = feature.getId();
-        const name = `${geometryType} - ${new Date().toLocaleString()}`;
-
-        onFeatureModified(feature, geometryType, id, name);
-      });
-    };
-    modify.on('modifyend', onModifyEnd);
+    modifyInteractionRef.current = modify;
 
     // Cleanup function
     return () => {
-      // Event listener'ları kaldır
-      select.un('select', onSelect);
-      modify.un('modifyend', onModifyEnd);
-      
-      // Etkileşimleri haritadan kaldır
-      map.removeInteraction(select);
-      map.removeInteraction(modify);
-      
-      // Draw interaction varsa kaldır
-      if (drawInteractionRef.current) {
-        map.removeInteraction(drawInteractionRef.current);
-        drawInteractionRef.current = null;
+      if (selectInteractionRef.current) {
+        selectInteractionRef.current.un('select', handleSelect);
+        map.removeInteraction(selectInteractionRef.current);
+        selectInteractionRef.current = null;
+      }
+      if (modifyInteractionRef.current) {
+        modifyInteractionRef.current.un('modifyend', handleModifyEnd);
+        map.removeInteraction(modifyInteractionRef.current);
+        modifyInteractionRef.current = null;
       }
     };
-  }, [
-    map,
-    vectorSource,
-    highlightSource,
-    vectorLayer, // Dependency olarak eklendi
-    highlightLayer, // Dependency olarak eklendi (kullanılmıyor ama future-proof için)
-    onFeatureSelectedForIntersect,
-    onFeatureSelectedForInfo,
-    onFeatureModified,
-  ]); // Dependency'ler
+  }, [map, vectorSource, vectorLayer, handleSelect, handleModifyEnd]);
 
-  // 4. Çizim Etkileşimi (Draw) - drawType değişikliği için ayrı useEffect
+  // Setup draw interaction (changes based on drawType)
   useEffect(() => {
     if (!map) return;
 
-    // Önceki çizim etkileşimini kaldır
+    // Remove existing draw interaction
     if (drawInteractionRef.current) {
       map.removeInteraction(drawInteractionRef.current);
       drawInteractionRef.current = null;
     }
 
+    // Add new draw interaction if drawType is specified
     if (drawType) {
       const draw = new Draw({
         source: vectorSource,
         type: drawType,
       });
 
+      // Create a stable callback for this specific draw instance
+      const onDrawEndHandler = (event: any) => handleDrawEnd(event, drawType);
+      
+      draw.on('drawend', onDrawEndHandler);
       map.addInteraction(draw);
       drawInteractionRef.current = draw;
 
-      // Draw end event listener
-      const onDrawEndHandler = (event: any) => {
-        const feature = event.feature;
-        onDrawEnd(feature, drawType);
-      };
-      draw.on('drawend', onDrawEndHandler);
-
-      // Cleanup for draw interaction
+      // Cleanup for this specific draw interaction
       return () => {
         draw.un('drawend', onDrawEndHandler);
         if (map && drawInteractionRef.current === draw) {
@@ -156,8 +169,31 @@ const useMapInteractions = ({
         }
       };
     }
-  }, [map, vectorSource, drawType, onDrawEnd]); // Dependency'ler
+  }, [map, vectorSource, drawType, handleDrawEnd]);
 
+  // Public methods for external control
+  const clearHighlights = useCallback(() => {
+    highlightSource.clear();
+  }, [highlightSource]);
+
+  const clearSelection = useCallback(() => {
+    if (selectInteractionRef.current) {
+      selectInteractionRef.current.getFeatures().clear();
+    }
+  }, []);
+
+  const getSelectedFeatures = useCallback(() => {
+    if (selectInteractionRef.current) {
+      return selectInteractionRef.current.getFeatures().getArray();
+    }
+    return [];
+  }, []);
+
+  return {
+    clearHighlights,
+    clearSelection,
+    getSelectedFeatures,
+  };
 };
 
 export default useMapInteractions;

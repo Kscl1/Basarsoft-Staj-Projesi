@@ -13,8 +13,6 @@ interface ToolbarProps {
   // onMeasureDistance?: () => void;
   // onCalculateArea?: () => void;
   // onManageLayers?: () => void;
-  // onExportData?: () => void;
-  // onImportData?: () => void;
 }
 
 const Toolbar: React.FC<ToolbarProps> = ({

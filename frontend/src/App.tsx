@@ -28,8 +28,8 @@ function App() {
   const tempDrawnFeatureRef = useRef<any>(null);
 
   // Sabit değerleri memoize et - bu çok önemli!
-  const mapCenter = useMemo(() => [0, 0] as [number, number], []);
-  const mapZoom = useMemo(() => 2, []);
+  const mapCenter = useMemo(() => [32.8597, 39.9334] as [number, number], []);
+  const mapZoom = useMemo(() => 6, []);
 
   // Toolbar event handler'ları - useCallback ile optimize et
   const handleDrawPoint = useCallback(() => {
