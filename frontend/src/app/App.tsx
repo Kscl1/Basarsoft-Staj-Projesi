@@ -1,0 +1,281 @@
+import { useState, useRef, useMemo, useCallback } from 'react';
+import type { Type as GeometryType } from 'ol/geom/Geometry';
+import WKT from 'ol/format/WKT';
+
+// Shared components
+import AppLayout from '../components/layout/AppLayout';
+import Toolbar from '../components/Toolbar';
+import InfoPanel from '../components/InfoPanel';
+
+// Feature components
+import MapView from '../features/map/components/MapView';
+import GeometryModal from '../features/geometry/components/GeometryModal';
+
+// Feature services
+import {
+  addPoint,
+  addLine,
+  addPolygon,
+  updatePoint,
+  updateLine,
+  updatePolygon,
+  intersectsGeometry,
+} from '../features/geometry/api/geometry-service';
+
+// Types
+import type { MapFeature } from '../features/geometry/types';
+
+// Configuration
+import { MAP_CONFIG } from '../config/app';
+
+function App() {
+  // State'ler
+  const [isIntersectMode, setIsIntersectMode] = useState(false);
+  const [selectedFeatures, setSelectedFeatures] = useState<MapFeature[]>([]);
+  const [intersectResult, setIntersectResult] = useState<string | null>(null);
+  
+  // Modal state'leri
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalGeometryType, setModalGeometryType] = useState<GeometryType | null>(null);
+  const [newGeometryName, setNewGeometryName] = useState('');
+  const [newGeometryDescription, setNewGeometryDescription] = useState('');
+  const [isModalNameError, setIsModalNameError] = useState(false);
+  
+  // Çizim modu state'i
+  const [currentDrawType, setCurrentDrawType] = useState<GeometryType | null>(null);
+  
+  // Ref'ler
+  const tempDrawnFeatureRef = useRef<any>(null);
+
+  // Sabit değerleri memoize et
+  const mapCenter = useMemo(() => MAP_CONFIG.DEFAULT_CENTER, []);
+  const mapZoom = useMemo(() => MAP_CONFIG.DEFAULT_ZOOM, []);
+
+  // Toolbar event handler'ları
+  const handleDrawPoint = useCallback(() => {
+    setCurrentDrawType('Point');
+  }, []);
+
+  const handleDrawLine = useCallback(() => {
+    setCurrentDrawType('LineString');
+  }, []);
+
+  const handleDrawPolygon = useCallback(() => {
+    setCurrentDrawType('Polygon');
+  }, []);
+
+  const handleStopDrawing = useCallback(() => {
+    setCurrentDrawType(null);
+  }, []);
+
+  const handleToggleIntersect = useCallback(() => {
+    setIsIntersectMode(prev => {
+      if (prev) {
+        // Kapatılıyorsa state'leri temizle
+        setSelectedFeatures([]);
+        setIntersectResult(null);
+      }
+      return !prev;
+    });
+  }, []);
+
+  // Feature seçim handler'ları
+  const handleFeatureSelectedForIntersect = useCallback((feature: MapFeature) => {
+    setSelectedFeatures(prev => {
+      const newFeatures = [...prev, feature];
+      if (newFeatures.length === 2) {
+        handleIntersectionCheck(newFeatures[0], newFeatures[1]);
+      }
+      return newFeatures;
+    });
+  }, []);
+
+  const handleFeatureSelectedForInfo = useCallback((feature: MapFeature) => {
+    const props = feature.getProperties();
+    const name = props.name || 'İsimsiz Geometri';
+    const description = props.description || 'Açıklama yok';
+    const geometryType = props.geometryType || 'Bilinmiyor';
+    
+    alert(`📋 Geometri Bilgileri\n\nİsim: ${name}\nTip: ${geometryType}\nAçıklama: ${description}`);
+  }, []);
+
+  const handleDrawEnd = useCallback((feature: MapFeature, geometryType: GeometryType) => {
+    tempDrawnFeatureRef.current = feature;
+    setModalGeometryType(geometryType);
+    setNewGeometryName('');
+    setNewGeometryDescription('');
+    setIsModalNameError(false);
+    setIsModalOpen(true);
+  }, []);
+
+  const handleFeatureModified = useCallback(async (
+    feature: MapFeature,
+    geometryType: string,
+    id: number | undefined,
+    name: string
+  ) => {
+    try {
+      if (id) {
+        const wktFormat = new WKT();
+        const wkt = wktFormat.writeFeature(feature, {
+          dataProjection: 'EPSG:4326',
+          featureProjection: 'EPSG:3857',
+        });
+
+        if (geometryType === 'Point') {
+          await updatePoint(id, { name, wkt });
+        } else if (geometryType === 'LineString') {
+          await updateLine(id, { name, wkt });
+        } else if (geometryType === 'Polygon') {
+          await updatePolygon(id, { name, wkt });
+        }
+        console.log(`${geometryType} başarıyla güncellendi!`);
+      } else {
+        console.warn(`Düzenlenen özelliğin ID'si bulunamadı:`, feature);
+      }
+    } catch (error) {
+      console.error(`Error updating ${geometryType}:`, error);
+    }
+  }, []);
+
+  // Modal handler'ları
+  const closeModal = useCallback(() => {
+    setIsModalOpen(false);
+    setModalGeometryType(null);
+    setNewGeometryName('');
+    setNewGeometryDescription('');
+    setIsModalNameError(false);
+    tempDrawnFeatureRef.current = null;
+  }, []);
+
+  const handleSaveGeometry = useCallback(async () => {
+    if (!newGeometryName.trim()) {
+      setIsModalNameError(true);
+      return;
+    }
+
+    setIsModalNameError(false);
+    const feature = tempDrawnFeatureRef.current;
+    if (!feature) {
+      console.error('Kaydedilecek geometri bulunamadı.');
+      closeModal();
+      return;
+    }
+
+    const wktFormat = new WKT();
+    const wkt = wktFormat.writeFeature(feature, {
+      dataProjection: 'EPSG:4326',
+      featureProjection: 'EPSG:3857',
+    });
+    const geometryType = feature.getGeometry()?.getType();
+
+    const name = newGeometryName.trim();
+    const description = newGeometryDescription.trim() || undefined;
+
+    try {
+      if (geometryType === 'Point') {
+        await addPoint({ name, wkt, description });
+      } else if (geometryType === 'LineString') {
+        await addLine({ name, wkt, description });
+      } else if (geometryType === 'Polygon') {
+        await addPolygon({ name, wkt, description });
+      }
+
+      const typeLabel = geometryType === 'Point' ? 'Nokta' :
+                       geometryType === 'LineString' ? 'Çizgi' : 'Poligon';
+      alert(`✅ ${typeLabel} "${name}" başarıyla eklendi!`);
+      console.log(`${geometryType} başarıyla eklendi!`);
+
+      closeModal();
+    } catch (error) {
+      console.error(`Error adding ${geometryType}:`, error);
+      const typeLabel = geometryType === 'Point' ? 'Nokta' :
+                       geometryType === 'LineString' ? 'Çizgi' : 'Poligon';
+      alert(`❌ ${typeLabel} eklenirken bir hata oluştu!`);
+    }
+  }, [newGeometryName, newGeometryDescription, closeModal]);
+
+  // Kesişim kontrolü
+  const handleIntersectionCheck = useCallback(async (feature1: MapFeature, feature2: MapFeature) => {
+    try {
+      const wktFormat = new WKT();
+      const wkt1 = wktFormat.writeFeature(feature1, {
+        dataProjection: 'EPSG:4326',
+        featureProjection: 'EPSG:3857',
+      });
+      const wkt2 = wktFormat.writeFeature(feature2, {
+        dataProjection: 'EPSG:4326',
+        featureProjection: 'EPSG:3857',
+      });
+
+      console.log('Kesişim kontrolü yapılıyor...', { wkt1, wkt2 });
+      const intersects = await intersectsGeometry(wkt1, wkt2);
+      
+      const resultMessage = intersects
+        ? '✅ Seçilen geometriler kesişiyor!'
+        : '❌ Seçilen geometriler kesişmiyor.';
+        
+      setIntersectResult(resultMessage);
+      alert(resultMessage);
+      
+      setIsIntersectMode(false);
+      setSelectedFeatures([]);
+    } catch (error) {
+      console.error('Kesişim kontrolü hatası:', error);
+      alert('❌ Kesişim kontrolü sırasında bir hata oluştu!');
+      setIntersectResult('Hata: Kesişim kontrolü yapılamadı.');
+      setIsIntersectMode(false);
+      setSelectedFeatures([]);
+    }
+  }, []);
+
+  return (
+    <AppLayout
+      toolbar={
+        <Toolbar
+          currentDrawType={currentDrawType}
+          isIntersectMode={isIntersectMode}
+          onDrawPoint={handleDrawPoint}
+          onDrawLine={handleDrawLine}
+          onDrawPolygon={handleDrawPolygon}
+          onStopDrawing={handleStopDrawing}
+          onToggleIntersect={handleToggleIntersect}
+        />
+      }
+      mapView={
+        <MapView
+          center={mapCenter}
+          zoom={mapZoom}
+          isIntersectMode={isIntersectMode}
+          drawType={currentDrawType}
+          onFeatureSelectedForIntersect={handleFeatureSelectedForIntersect}
+          onFeatureSelectedForInfo={handleFeatureSelectedForInfo}
+          onDrawEnd={handleDrawEnd}
+          onFeatureModified={handleFeatureModified}
+        />
+      }
+      infoPanel={
+        <InfoPanel
+          isIntersectMode={isIntersectMode}
+          selectedFeaturesCount={selectedFeatures.length}
+          intersectResult={intersectResult}
+        />
+      }
+      modal={
+        <GeometryModal
+          isOpen={isModalOpen}
+          geometryType={modalGeometryType}
+          name={newGeometryName}
+          description={newGeometryDescription}
+          isNameError={isModalNameError}
+          onNameChange={setNewGeometryName}
+          onDescriptionChange={setNewGeometryDescription}
+          onClose={closeModal}
+          onSave={handleSaveGeometry}
+        />
+      }
+    />
+  );
+}
+
+export default App;
