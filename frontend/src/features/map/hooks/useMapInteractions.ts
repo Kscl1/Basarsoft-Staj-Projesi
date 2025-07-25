@@ -22,7 +22,8 @@ interface UseMapInteractionsProps {
     feature: MapFeature,
     geometryType: string,
     id: number | undefined,
-    name: string
+    name: string,
+    originalGeometry?: any
   ) => void;
 }
 
@@ -115,6 +116,22 @@ export const useMapInteractions = ({
       source: vectorSource,
     });
 
+    // Store original geometries when modification starts
+    const originalGeometries = new window.Map<number, any>();
+
+    modifyInteraction.on('modifystart', (event) => {
+      const features = event.features.getArray();
+      features.forEach((feature) => {
+        const mapFeature = feature as MapFeature;
+        const properties = mapFeature.getProperties();
+        if (properties.id) {
+          // Clone and store the original geometry
+          const originalGeometry = mapFeature.getGeometry()?.clone();
+          originalGeometries.set(properties.id, originalGeometry);
+        }
+      });
+    });
+
     modifyInteraction.on('modifyend', (event) => {
       const features = event.features.getArray();
       features.forEach((feature) => {
@@ -122,12 +139,21 @@ export const useMapInteractions = ({
         const properties = mapFeature.getProperties();
         const geometryType = mapFeature.getGeometry()?.getType() || 'Unknown';
         
+        // Get the stored original geometry
+        const originalGeometry = properties.id ? originalGeometries.get(properties.id) : undefined;
+        
         onFeatureModified(
           mapFeature,
           geometryType,
           properties.id,
-          properties.name || 'Unnamed'
+          properties.name || 'Unnamed',
+          originalGeometry
         );
+
+        // Clean up the stored original geometry
+        if (properties.id) {
+          originalGeometries.delete(properties.id);
+        }
       });
     });
 

@@ -6,23 +6,6 @@ import type { MapFeature } from '../../geometry/types';
  * Types specific to map functionality
  */
 
-// Component Props Types
-export interface ToolbarProps {
-  currentDrawType: GeometryType | null;
-  isIntersectMode: boolean;
-  onDrawPoint: () => void;
-  onDrawLine: () => void;
-  onDrawPolygon: () => void;
-  onStopDrawing: () => void;
-  onToggleIntersect: () => void;
-}
-
-export interface InfoPanelProps {
-  isIntersectMode: boolean;
-  selectedFeaturesCount: number;
-  intersectResult: string | null;
-}
-
 export interface MapViewProps {
   center: [number, number];
   zoom: number;
@@ -36,7 +19,8 @@ export interface MapViewProps {
     feature: MapFeature,
     geometryType: string,
     id: number | undefined,
-    name: string
+    name: string,
+    originalGeometry?: any
   ) => void;
 }
 

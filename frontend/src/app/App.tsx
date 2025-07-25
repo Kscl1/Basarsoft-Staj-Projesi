@@ -10,17 +10,19 @@ import InfoPanel from '../components/InfoPanel';
 // Feature components
 import MapView from '../features/map/components/MapView';
 import GeometryModal from '../features/geometry/components/GeometryModal';
+import UpdateConfirmationDialog from '../features/geometry/components/UpdateConfirmationDialog';
+import UpdateStatusNotification from '../features/geometry/components/UpdateStatusNotification';
 
 // Feature services
 import {
   addPoint,
   addLine,
   addPolygon,
-  updatePoint,
-  updateLine,
-  updatePolygon,
   intersectsGeometry,
 } from '../features/geometry/api/geometry-service';
+
+// Feature hooks
+import { useGeometryUpdate } from '../features/geometry/hooks/useGeometryUpdate';
 
 // Types
 import type { MapFeature } from '../features/geometry/types';
@@ -43,6 +45,19 @@ function App() {
   
   // Çizim modu state'i
   const [currentDrawType, setCurrentDrawType] = useState<GeometryType | null>(null);
+  
+  // Düzenleme modu state'i
+  const [isEditMode, setIsEditMode] = useState(false);
+  
+  // Geometry update hook
+  const {
+    pendingUpdate,
+    updateStatus,
+    handleFeatureModified,
+    confirmUpdate,
+    cancelUpdate,
+    clearUpdateStatus
+  } = useGeometryUpdate();
   
   // Ref'ler
   const tempDrawnFeatureRef = useRef<any>(null);
@@ -79,6 +94,10 @@ function App() {
     });
   }, []);
 
+  const handleToggleEditMode = useCallback(() => {
+    setIsEditMode(prev => !prev);
+  }, []);
+
   // Feature seçim handler'ları
   const handleFeatureSelectedForIntersect = useCallback((feature: MapFeature) => {
     setSelectedFeatures(prev => {
@@ -106,36 +125,6 @@ function App() {
     setNewGeometryDescription('');
     setIsModalNameError(false);
     setIsModalOpen(true);
-  }, []);
-
-  const handleFeatureModified = useCallback(async (
-    feature: MapFeature,
-    geometryType: string,
-    id: number | undefined,
-    name: string
-  ) => {
-    try {
-      if (id) {
-        const wktFormat = new WKT();
-        const wkt = wktFormat.writeFeature(feature, {
-          dataProjection: 'EPSG:4326',
-          featureProjection: 'EPSG:3857',
-        });
-
-        if (geometryType === 'Point') {
-          await updatePoint(id, { name, wkt });
-        } else if (geometryType === 'LineString') {
-          await updateLine(id, { name, wkt });
-        } else if (geometryType === 'Polygon') {
-          await updatePolygon(id, { name, wkt });
-        }
-        console.log(`${geometryType} başarıyla güncellendi!`);
-      } else {
-        console.warn(`Düzenlenen özelliğin ID'si bulunamadı:`, feature);
-      }
-    } catch (error) {
-      console.error(`Error updating ${geometryType}:`, error);
-    }
   }, []);
 
   // Modal handler'ları
@@ -230,52 +219,71 @@ function App() {
   }, []);
 
   return (
-    <AppLayout
-      toolbar={
-        <Toolbar
-          currentDrawType={currentDrawType}
-          isIntersectMode={isIntersectMode}
-          onDrawPoint={handleDrawPoint}
-          onDrawLine={handleDrawLine}
-          onDrawPolygon={handleDrawPolygon}
-          onStopDrawing={handleStopDrawing}
-          onToggleIntersect={handleToggleIntersect}
-        />
-      }
-      mapView={
-        <MapView
-          center={mapCenter}
-          zoom={mapZoom}
-          isIntersectMode={isIntersectMode}
-          drawType={currentDrawType}
-          isEditMode={true}
-          onFeatureSelectedForIntersect={handleFeatureSelectedForIntersect}
-          onFeatureSelectedForInfo={handleFeatureSelectedForInfo}
-          onDrawEnd={handleDrawEnd}
-          onFeatureModified={handleFeatureModified}
-        />
-      }
-      infoPanel={
-        <InfoPanel
-          isIntersectMode={isIntersectMode}
-          selectedFeaturesCount={selectedFeatures.length}
-          intersectResult={intersectResult}
-        />
-      }
-      modal={
-        <GeometryModal
-          isOpen={isModalOpen}
-          geometryType={modalGeometryType}
-          name={newGeometryName}
-          description={newGeometryDescription}
-          isNameError={isModalNameError}
-          onNameChange={setNewGeometryName}
-          onDescriptionChange={setNewGeometryDescription}
-          onClose={closeModal}
-          onSave={handleSaveGeometry}
-        />
-      }
-    />
+    <>
+      <AppLayout
+        toolbar={
+          <Toolbar
+            currentDrawType={currentDrawType}
+            isIntersectMode={isIntersectMode}
+            isEditMode={isEditMode}
+            onDrawPoint={handleDrawPoint}
+            onDrawLine={handleDrawLine}
+            onDrawPolygon={handleDrawPolygon}
+            onStopDrawing={handleStopDrawing}
+            onToggleIntersect={handleToggleIntersect}
+            onToggleEditMode={handleToggleEditMode}
+          />
+        }
+        mapView={
+          <MapView
+            center={mapCenter}
+            zoom={mapZoom}
+            isIntersectMode={isIntersectMode}
+            drawType={currentDrawType}
+            isEditMode={isEditMode}
+            onFeatureSelectedForIntersect={handleFeatureSelectedForIntersect}
+            onFeatureSelectedForInfo={handleFeatureSelectedForInfo}
+            onDrawEnd={handleDrawEnd}
+            onFeatureModified={handleFeatureModified}
+          />
+        }
+        infoPanel={
+          <InfoPanel
+            isIntersectMode={isIntersectMode}
+            selectedFeaturesCount={selectedFeatures.length}
+            intersectResult={intersectResult}
+          />
+        }
+        modal={
+          <GeometryModal
+            isOpen={isModalOpen}
+            geometryType={modalGeometryType}
+            name={newGeometryName}
+            description={newGeometryDescription}
+            isNameError={isModalNameError}
+            onNameChange={setNewGeometryName}
+            onDescriptionChange={setNewGeometryDescription}
+            onClose={closeModal}
+            onSave={handleSaveGeometry}
+          />
+        }
+      />
+      
+      {/* Update Confirmation Dialog */}
+      <UpdateConfirmationDialog
+        isOpen={pendingUpdate !== null}
+        geometryType={pendingUpdate?.geometryType || ''}
+        onConfirm={confirmUpdate}
+        onCancel={cancelUpdate}
+      />
+      
+      {/* Update Status Notification */}
+      <UpdateStatusNotification
+        type={updateStatus.type}
+        message={updateStatus.message}
+        onClear={clearUpdateStatus}
+      />
+    </>
   );
 }
 

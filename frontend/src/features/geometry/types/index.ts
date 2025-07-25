@@ -28,7 +28,11 @@ export interface CreateGeometryRequest {
   description?: string;
 }
 
-export interface UpdateGeometryRequest extends CreateGeometryRequest {}
+export interface UpdateGeometryRequest {
+  Id: number;
+  Name: string;
+  WKT: string;
+}
 
 export interface IntersectsRequest {
   Geometry1WKT: string;
@@ -58,6 +62,33 @@ export interface GeometryModalProps {
   onDescriptionChange: (description: string) => void;
   onClose: () => void;
   onSave: () => void;
+}
+
+export interface UpdateConfirmationDialogProps {
+  isOpen: boolean;
+  geometryType: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export interface UpdateStatusNotificationProps {
+  type: 'success' | 'error' | null;
+  message: string;
+  onClear: () => void;
+}
+
+// Update State Types
+export interface PendingUpdateState {
+  feature: MapFeature;
+  geometryType: string;
+  id: number;
+  name: string;
+  originalGeometry: any;
+}
+
+export interface UpdateStatusState {
+  type: 'success' | 'error' | null;
+  message: string;
 }
 
 // Utility Types

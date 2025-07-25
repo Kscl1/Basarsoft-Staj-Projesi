@@ -1,14 +1,16 @@
 import React from 'react';
-import type { ToolbarProps } from '../features/map/types';
+import type { ToolbarProps } from '../types/components';
 
 const Toolbar: React.FC<ToolbarProps> = ({
   currentDrawType,
   isIntersectMode,
+  isEditMode,
   onDrawPoint,
   onDrawLine,
   onDrawPolygon,
   onStopDrawing,
   onToggleIntersect,
+  onToggleEditMode,
 }) => {
   return (
     <div style={{
@@ -211,6 +213,40 @@ const Toolbar: React.FC<ToolbarProps> = ({
         >
           <span>⚡</span>
           <span>{isIntersectMode ? 'Kesişim Modunu Kapat' : 'Kesişim Kontrolü'}</span>
+        </button>
+
+        <button 
+          onClick={onToggleEditMode}
+          style={{
+            padding: '12px 16px',
+            backgroundColor: isEditMode ? '#10b981' : '#ffffff',
+            color: isEditMode ? 'white' : '#475569',
+            border: `1px solid ${isEditMode ? '#10b981' : '#cbd5e1'}`,
+            borderRadius: '8px',
+            fontWeight: 500,
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            fontSize: '0.9rem',
+            textAlign: 'left',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px'
+          }}
+          onMouseOver={(e) => {
+            if (!isEditMode) {
+              e.currentTarget.style.backgroundColor = '#f1f5f9';
+              e.currentTarget.style.borderColor = '#94a3b8';
+            }
+          }}
+          onMouseOut={(e) => {
+            if (!isEditMode) {
+              e.currentTarget.style.backgroundColor = '#ffffff';
+              e.currentTarget.style.borderColor = '#cbd5e1';
+            }
+          }}
+        >
+          <span>✏️</span>
+          <span>{isEditMode ? 'Düzenleme Modunu Kapat' : 'Düzenleme Modu'}</span>
         </button>
       </div>
     </div>

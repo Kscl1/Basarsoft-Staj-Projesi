@@ -1,5 +1,5 @@
 import React from 'react';
-import type { InfoPanelProps } from '../features/map/types';
+import type { InfoPanelProps } from '../types/components';
 
 const InfoPanel: React.FC<InfoPanelProps> = ({
   isIntersectMode,
