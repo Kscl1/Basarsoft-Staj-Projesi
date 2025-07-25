@@ -11,9 +11,9 @@ export const API_CONFIG = {
 
 export const API_ENDPOINTS = {
   GEOMETRY: {
-    POINTS: '/points',
-    LINES: '/lines',
-    POLYGONS: '/polygons',
-    INTERSECTS: '/geometry/intersects',
+    POINTS: '/Point',
+    LINES: '/Line',
+    POLYGONS: '/Polygon',
+    INTERSECTS: '/Geometry/Intersects',
   },
 } as const;

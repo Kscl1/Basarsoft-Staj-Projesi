@@ -2,7 +2,8 @@ import { useEffect, useRef, useCallback } from 'react';
 import type Map from 'ol/Map';
 import type VectorSource from 'ol/source/Vector';
 import type VectorLayer from 'ol/layer/Vector';
-import { Select } from 'ol/interaction';
+import { Draw, Modify, Select } from 'ol/interaction';
+import { click } from 'ol/events/condition';
 import type { Type as GeometryType } from 'ol/geom/Geometry';
 import type { MapFeature } from '../../geometry/types';
 
@@ -25,11 +26,24 @@ interface UseMapInteractionsProps {
   ) => void;
 }
 
-export const useMapInteractions = (props: UseMapInteractionsProps) => {
-  const { highlightSource, isIntersectMode } = props;
+export const useMapInteractions = ({
+  map,
+  vectorSource,
+  highlightSource,
+  vectorLayer,
+  isIntersectMode,
+  drawType,
+  isEditMode = false,
+  onFeatureSelectedForIntersect,
+  onFeatureSelectedForInfo,
+  onDrawEnd,
+  onFeatureModified,
+}: UseMapInteractionsProps) => {
   
   // Refs for interactions
   const selectInteractionRef = useRef<Select | null>(null);
+  const modifyInteractionRef = useRef<Modify | null>(null);
+  const drawInteractionRef = useRef<Draw | null>(null);
   
   // Ref for current mode to avoid stale closures
   const isIntersectModeRef = useRef(isIntersectMode);
@@ -49,9 +63,122 @@ export const useMapInteractions = (props: UseMapInteractionsProps) => {
     }
   }, []);
 
-  // TODO: Move the rest of the interaction logic from the original hook
-  // This is a simplified implementation for now
-  console.log('Map interactions props:', props); // Temporary to avoid unused warning
+  // Setup select interaction
+  useEffect(() => {
+    if (!map || !vectorLayer) return;
+
+    // Create select interaction
+    const selectInteraction = new Select({
+      condition: click,
+      layers: [vectorLayer],
+    });
+
+    // Handle feature selection
+    selectInteraction.on('select', (event) => {
+      const selectedFeatures = event.selected;
+      const deselectedFeatures = event.deselected;
+
+      // Clear highlights for deselected features
+      deselectedFeatures.forEach((feature) => {
+        highlightSource.removeFeature(feature);
+      });
+
+      selectedFeatures.forEach((feature) => {
+        const mapFeature = feature as MapFeature;
+        
+        if (isIntersectModeRef.current) {
+          // Add to highlight source for intersection mode
+          const clonedFeature = feature.clone();
+          highlightSource.addFeature(clonedFeature);
+          onFeatureSelectedForIntersect(mapFeature);
+        } else {
+          // Regular selection for info display
+          onFeatureSelectedForInfo(mapFeature);
+        }
+      });
+    });
+
+    map.addInteraction(selectInteraction);
+    selectInteractionRef.current = selectInteraction;
+
+    return () => {
+      map.removeInteraction(selectInteraction);
+      selectInteractionRef.current = null;
+    };
+  }, [map, vectorLayer, highlightSource, onFeatureSelectedForIntersect, onFeatureSelectedForInfo]);
+
+  // Setup modify interaction (for editing geometries)
+  useEffect(() => {
+    if (!map || !vectorSource || !isEditMode) return;
+
+    const modifyInteraction = new Modify({
+      source: vectorSource,
+    });
+
+    modifyInteraction.on('modifyend', (event) => {
+      const features = event.features.getArray();
+      features.forEach((feature) => {
+        const mapFeature = feature as MapFeature;
+        const properties = mapFeature.getProperties();
+        const geometryType = mapFeature.getGeometry()?.getType() || 'Unknown';
+        
+        onFeatureModified(
+          mapFeature,
+          geometryType,
+          properties.id,
+          properties.name || 'Unnamed'
+        );
+      });
+    });
+
+    map.addInteraction(modifyInteraction);
+    modifyInteractionRef.current = modifyInteraction;
+
+    return () => {
+      map.removeInteraction(modifyInteraction);
+      modifyInteractionRef.current = null;
+    };
+  }, [map, vectorSource, isEditMode, onFeatureModified]);
+
+  // Setup draw interaction
+  useEffect(() => {
+    if (!map || !vectorSource || !drawType) return;
+
+    const drawInteraction = new Draw({
+      source: vectorSource,
+      type: drawType,
+    });
+
+    drawInteraction.on('drawend', (event) => {
+      const feature = event.feature as MapFeature;
+      onDrawEnd(feature, drawType);
+    });
+
+    map.addInteraction(drawInteraction);
+    drawInteractionRef.current = drawInteraction;
+
+    return () => {
+      map.removeInteraction(drawInteraction);
+      drawInteractionRef.current = null;
+    };
+  }, [map, vectorSource, drawType, onDrawEnd]);
+
+  // Clean up interactions when component unmounts
+  useEffect(() => {
+    return () => {
+      if (map) {
+        if (selectInteractionRef.current) {
+          map.removeInteraction(selectInteractionRef.current);
+        }
+        if (modifyInteractionRef.current) {
+          map.removeInteraction(modifyInteractionRef.current);
+        }
+        if (drawInteractionRef.current) {
+          map.removeInteraction(drawInteractionRef.current);
+        }
+      }
+    };
+  }, [map]);
   
   return {
     clearHighlights,

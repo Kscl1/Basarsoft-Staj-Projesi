@@ -31,8 +31,8 @@ export interface CreateGeometryRequest {
 export interface UpdateGeometryRequest extends CreateGeometryRequest {}
 
 export interface IntersectsRequest {
-  wkt1: string;
-  wkt2: string;
+  Geometry1WKT: string;
+  Geometry2WKT: string;
 }
 
 // Map Feature Types

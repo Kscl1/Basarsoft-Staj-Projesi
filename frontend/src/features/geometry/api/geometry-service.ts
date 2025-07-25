@@ -4,8 +4,7 @@ import type { ApiResponse } from '../../../types';
 import type { 
   GeometryData, 
   CreateGeometryRequest, 
-  UpdateGeometryRequest,
-  IntersectsRequest
+  UpdateGeometryRequest
 } from '../types';
 
 /**
@@ -21,11 +20,18 @@ async function apiRequest<T>(
     const response = await requestFn();
     
     if (!response.data.success) {
-      throw new Error(response.data.error || 'API request failed');
+      throw new Error(response.data.error || response.data.message || 'API request failed');
     }
     
     return response.data.data;
   } catch (error) {
+    // Enhanced error logging
+    console.error('API Request Error Details:', {
+      error,
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined
+    });
+    
     if (error instanceof Error) {
       throw error;
     }
@@ -155,9 +161,9 @@ export const intersectsGeometry = async (
   geometry1WKT: string, 
   geometry2WKT: string
 ): Promise<boolean> => {
-  const requestData: IntersectsRequest = {
-    wkt1: geometry1WKT,
-    wkt2: geometry2WKT,
+  const requestData = {
+    Geometry1WKT: geometry1WKT,
+    Geometry2WKT: geometry2WKT,
   };
   
   return apiRequest(() => 

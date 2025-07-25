@@ -248,6 +248,7 @@ function App() {
           zoom={mapZoom}
           isIntersectMode={isIntersectMode}
           drawType={currentDrawType}
+          isEditMode={true}
           onFeatureSelectedForIntersect={handleFeatureSelectedForIntersect}
           onFeatureSelectedForInfo={handleFeatureSelectedForInfo}
           onDrawEnd={handleDrawEnd}

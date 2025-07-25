@@ -112,9 +112,12 @@ export const useMapInitialization = ({
     // Verileri haritaya ekle
     const addFeaturesToMap = async () => {
       try {
+        console.log('Fetching geometry data from API...');
         const pointsData = await fetchPoints();
         const linesData = await fetchLines();
         const polygonsData = await fetchPolygons();
+
+        console.log('Fetched data:', { points: pointsData.length, lines: linesData.length, polygons: polygonsData.length });
 
         const wktFormat = new WKT();
 
@@ -176,6 +179,8 @@ export const useMapInitialization = ({
         });
       } catch (error) {
         console.error("Veriler haritaya eklenirken hata oluştu:", error);
+        console.warn("Harita geometriler olmadan başlatıldı. API bağlantısını kontrol edin.");
+        // Don't throw the error - let the map initialize without data
       }
     };
 

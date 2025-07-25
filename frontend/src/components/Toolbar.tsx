@@ -213,17 +213,6 @@ const Toolbar: React.FC<ToolbarProps> = ({
           <span>{isIntersectMode ? 'Kesişim Modunu Kapat' : 'Kesişim Kontrolü'}</span>
         </button>
       </div>
-
-      <div style={{
-        fontSize: '0.75rem',
-        color: '#64748b',
-        padding: '12px',
-        backgroundColor: '#f1f5f9',
-        borderRadius: '8px',
-        lineHeight: '1.4'
-      }}>
-        <strong>💡 İpucu:</strong> Geometri çizdikten sonra üzerine tıklayarak düzenleyebilir, sürükleyerek pozisyonunu değiştirebilirsiniz.
-      </div>
     </div>
   );
 };
