@@ -15,8 +15,10 @@ interface UseMapInteractionsProps {
   isIntersectMode: boolean;
   drawType: GeometryType | null;
   isEditMode?: boolean;
+  isDeleteMode?: boolean;
   onFeatureSelectedForIntersect: (feature: MapFeature) => void;
   onFeatureSelectedForInfo: (feature: MapFeature) => void;
+  onFeatureSelectedForDelete?: (feature: MapFeature) => void;
   onDrawEnd: (feature: MapFeature, geometryType: GeometryType) => void;
   onFeatureModified: (
     feature: MapFeature,
@@ -35,8 +37,10 @@ export const useMapInteractions = ({
   isIntersectMode,
   drawType,
   isEditMode = false,
+  isDeleteMode = false,
   onFeatureSelectedForIntersect,
   onFeatureSelectedForInfo,
+  onFeatureSelectedForDelete,
   onDrawEnd,
   onFeatureModified,
 }: UseMapInteractionsProps) => {
@@ -48,9 +52,11 @@ export const useMapInteractions = ({
   
   // Ref for current mode to avoid stale closures
   const isIntersectModeRef = useRef(isIntersectMode);
+  const isDeleteModeRef = useRef(isDeleteMode);
   useEffect(() => {
     isIntersectModeRef.current = isIntersectMode;
-  }, [isIntersectMode]);
+    isDeleteModeRef.current = isDeleteMode;
+  }, [isIntersectMode, isDeleteMode]);
 
   // Clear highlights function
   const clearHighlights = useCallback(() => {
@@ -92,6 +98,11 @@ export const useMapInteractions = ({
           const clonedFeature = feature.clone();
           highlightSource.addFeature(clonedFeature);
           onFeatureSelectedForIntersect(mapFeature);
+        } else if (isDeleteModeRef.current) {
+          // Handle delete mode selection
+          if (onFeatureSelectedForDelete) {
+            onFeatureSelectedForDelete(mapFeature);
+          }
         } else {
           // Regular selection for info display
           onFeatureSelectedForInfo(mapFeature);

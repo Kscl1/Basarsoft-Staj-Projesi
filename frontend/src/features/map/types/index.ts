@@ -12,8 +12,10 @@ export interface MapViewProps {
   isIntersectMode: boolean;
   drawType: GeometryType | null;
   isEditMode?: boolean;
+  isDeleteMode?: boolean;
   onFeatureSelectedForIntersect: (feature: MapFeature) => void;
   onFeatureSelectedForInfo: (feature: MapFeature) => void;
+  onFeatureSelectedForDelete?: (feature: MapFeature) => void;
   onDrawEnd: (feature: MapFeature, geometryType: GeometryType) => void;
   onFeatureModified: (
     feature: MapFeature,
@@ -22,6 +24,7 @@ export interface MapViewProps {
     name: string,
     originalGeometry?: any
   ) => void;
+  onMapReady?: (removeFeature: (feature: any) => void) => void;
 }
 
 // Hook Types
@@ -32,4 +35,5 @@ export interface UseMapReturn {
   mapInstanceRef: React.RefObject<import('ol/Map').default | null>;
   vectorSourceRef: React.RefObject<import('ol/source/Vector').default>;
   highlightSourceRef: React.RefObject<import('ol/source/Vector').default>;
+  removeFeature: (feature: any) => void;
 }

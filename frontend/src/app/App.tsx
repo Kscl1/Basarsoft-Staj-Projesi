@@ -12,6 +12,7 @@ import MapView from '../features/map/components/MapView';
 import GeometryModal from '../features/geometry/components/GeometryModal';
 import UpdateConfirmationDialog from '../features/geometry/components/UpdateConfirmationDialog';
 import UpdateStatusNotification from '../features/geometry/components/UpdateStatusNotification';
+import DeleteConfirmationDialog from '../features/geometry/components/DeleteConfirmationDialog';
 
 // Feature services
 import {
@@ -23,6 +24,7 @@ import {
 
 // Feature hooks
 import { useGeometryUpdate } from '../features/geometry/hooks/useGeometryUpdate';
+import { useGeometryDelete } from '../features/geometry/hooks/useGeometryDelete';
 
 // Types
 import type { MapFeature } from '../features/geometry/types';
@@ -49,6 +51,9 @@ function App() {
   // Düzenleme modu state'i
   const [isEditMode, setIsEditMode] = useState(false);
   
+  // Silme modu state'i
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
+  
   // Geometry update hook
   const {
     pendingUpdate,
@@ -61,6 +66,23 @@ function App() {
   
   // Ref'ler
   const tempDrawnFeatureRef = useRef<any>(null);
+  const removeFeatureRef = useRef<((feature: any) => void) | null>(null);
+
+  // Geometry delete hook with feature removal callback
+  const {
+    pendingDelete,
+    deleteStatus,
+    handleDeleteRequest,
+    confirmDelete,
+    cancelDelete,
+    clearDeleteStatus
+  } = useGeometryDelete({
+    onFeatureRemoved: (feature) => {
+      if (removeFeatureRef.current) {
+        removeFeatureRef.current(feature);
+      }
+    }
+  });
 
   // Sabit değerleri memoize et
   const mapCenter = useMemo(() => MAP_CONFIG.DEFAULT_CENTER, []);
@@ -98,6 +120,10 @@ function App() {
     setIsEditMode(prev => !prev);
   }, []);
 
+  const handleToggleDeleteMode = useCallback(() => {
+    setIsDeleteMode(prev => !prev);
+  }, []);
+
   // Feature seçim handler'ları
   const handleFeatureSelectedForIntersect = useCallback((feature: MapFeature) => {
     setSelectedFeatures(prev => {
@@ -118,6 +144,18 @@ function App() {
     alert(`📋 Geometri Bilgileri\n\nİsim: ${name}\nTip: ${geometryType}\nAçıklama: ${description}`);
   }, []);
 
+  const handleFeatureSelectedForDelete = useCallback((feature: MapFeature) => {
+    const props = feature.getProperties();
+    const geometryType = feature.getGeometry()?.getType() || 'Unknown';
+    
+    handleDeleteRequest(
+      feature,
+      geometryType,
+      props.id,
+      props.name || 'İsimsiz Geometri'
+    );
+  }, [handleDeleteRequest]);
+
   const handleDrawEnd = useCallback((feature: MapFeature, geometryType: GeometryType) => {
     tempDrawnFeatureRef.current = feature;
     setModalGeometryType(geometryType);
@@ -125,6 +163,11 @@ function App() {
     setNewGeometryDescription('');
     setIsModalNameError(false);
     setIsModalOpen(true);
+  }, []);
+
+  // Map ready handler to get the removeFeature function
+  const handleMapReady = useCallback((removeFeature: (feature: any) => void) => {
+    removeFeatureRef.current = removeFeature;
   }, []);
 
   // Modal handler'ları
@@ -162,12 +205,31 @@ function App() {
     const description = newGeometryDescription.trim() || undefined;
 
     try {
+      let savedGeometry;
       if (geometryType === 'Point') {
-        await addPoint({ name, wkt, description });
+        savedGeometry = await addPoint({ name, wkt, description });
       } else if (geometryType === 'LineString') {
-        await addLine({ name, wkt, description });
+        savedGeometry = await addLine({ name, wkt, description });
       } else if (geometryType === 'Polygon') {
-        await addPolygon({ name, wkt, description });
+        savedGeometry = await addPolygon({ name, wkt, description });
+      }
+
+      // Update the feature with the returned data from the backend
+      if (savedGeometry) {
+        feature.setProperties({
+          id: savedGeometry.id,
+          name: savedGeometry.name,
+          description: savedGeometry.description,
+          geometryType: geometryType,
+          createdAt: savedGeometry.createdAt,
+          updatedAt: savedGeometry.updatedAt
+        });
+        
+        console.log(`Feature updated with ID: ${savedGeometry.id}`, {
+          featureId: savedGeometry.id,
+          featureName: savedGeometry.name,
+          properties: feature.getProperties()
+        });
       }
 
       const typeLabel = geometryType === 'Point' ? 'Nokta' :
@@ -226,12 +288,14 @@ function App() {
             currentDrawType={currentDrawType}
             isIntersectMode={isIntersectMode}
             isEditMode={isEditMode}
+            isDeleteMode={isDeleteMode}
             onDrawPoint={handleDrawPoint}
             onDrawLine={handleDrawLine}
             onDrawPolygon={handleDrawPolygon}
             onStopDrawing={handleStopDrawing}
             onToggleIntersect={handleToggleIntersect}
             onToggleEditMode={handleToggleEditMode}
+            onToggleDeleteMode={handleToggleDeleteMode}
           />
         }
         mapView={
@@ -241,10 +305,13 @@ function App() {
             isIntersectMode={isIntersectMode}
             drawType={currentDrawType}
             isEditMode={isEditMode}
+            isDeleteMode={isDeleteMode}
             onFeatureSelectedForIntersect={handleFeatureSelectedForIntersect}
             onFeatureSelectedForInfo={handleFeatureSelectedForInfo}
+            onFeatureSelectedForDelete={handleFeatureSelectedForDelete}
             onDrawEnd={handleDrawEnd}
             onFeatureModified={handleFeatureModified}
+            onMapReady={handleMapReady}
           />
         }
         infoPanel={
@@ -277,11 +344,27 @@ function App() {
         onCancel={cancelUpdate}
       />
       
+      {/* Delete Confirmation Dialog */}
+      <DeleteConfirmationDialog
+        isOpen={pendingDelete !== null}
+        geometryType={pendingDelete?.geometryType || ''}
+        geometryName={pendingDelete?.name || ''}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
+      
       {/* Update Status Notification */}
       <UpdateStatusNotification
         type={updateStatus.type}
         message={updateStatus.message}
         onClear={clearUpdateStatus}
+      />
+      
+      {/* Delete Status Notification */}
+      <UpdateStatusNotification
+        type={deleteStatus.type}
+        message={deleteStatus.message}
+        onClear={clearDeleteStatus}
       />
     </>
   );

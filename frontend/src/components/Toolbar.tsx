@@ -5,12 +5,14 @@ const Toolbar: React.FC<ToolbarProps> = ({
   currentDrawType,
   isIntersectMode,
   isEditMode,
+  isDeleteMode,
   onDrawPoint,
   onDrawLine,
   onDrawPolygon,
   onStopDrawing,
   onToggleIntersect,
   onToggleEditMode,
+  onToggleDeleteMode,
 }) => {
   return (
     <div style={{
@@ -247,6 +249,40 @@ const Toolbar: React.FC<ToolbarProps> = ({
         >
           <span>✏️</span>
           <span>{isEditMode ? 'Düzenleme Modunu Kapat' : 'Düzenleme Modu'}</span>
+        </button>
+
+        <button 
+          onClick={onToggleDeleteMode}
+          style={{
+            padding: '12px 16px',
+            backgroundColor: isDeleteMode ? '#dc2626' : '#ffffff',
+            color: isDeleteMode ? 'white' : '#475569',
+            border: `1px solid ${isDeleteMode ? '#dc2626' : '#cbd5e1'}`,
+            borderRadius: '8px',
+            fontWeight: 500,
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            fontSize: '0.9rem',
+            textAlign: 'left',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px'
+          }}
+          onMouseOver={(e) => {
+            if (!isDeleteMode) {
+              e.currentTarget.style.backgroundColor = '#f1f5f9';
+              e.currentTarget.style.borderColor = '#94a3b8';
+            }
+          }}
+          onMouseOut={(e) => {
+            if (!isDeleteMode) {
+              e.currentTarget.style.backgroundColor = '#ffffff';
+              e.currentTarget.style.borderColor = '#cbd5e1';
+            }
+          }}
+        >
+          <span>🗑️</span>
+          <span>{isDeleteMode ? 'Silme Modunu Kapat' : 'Silme Modu'}</span>
         </button>
       </div>
     </div>

@@ -7,12 +7,14 @@ export interface ToolbarProps {
   currentDrawType: GeometryType | null;
   isIntersectMode: boolean;
   isEditMode: boolean;
+  isDeleteMode: boolean;
   onDrawPoint: () => void;
   onDrawLine: () => void;
   onDrawPolygon: () => void;
   onStopDrawing: () => void;
   onToggleIntersect: () => void;
   onToggleEditMode: () => void;
+  onToggleDeleteMode: () => void;
 }
 
 export interface InfoPanelProps {

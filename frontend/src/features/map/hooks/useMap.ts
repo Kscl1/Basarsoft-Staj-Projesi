@@ -11,9 +11,11 @@ export const useMap = ({
   zoom,
   isIntersectMode,
   drawType,
-  isEditMode = false, // Default to false - read-only mode
+  isEditMode = false, 
+  isDeleteMode = false, 
   onFeatureSelectedForIntersect,
   onFeatureSelectedForInfo,
+  onFeatureSelectedForDelete,
   onDrawEnd,
   onFeatureModified,
 }: UseMapProps): UseMapReturn => {
@@ -58,9 +60,11 @@ export const useMap = ({
     vectorLayer: vectorLayerRef.current,
     isIntersectMode,
     drawType,
-    isEditMode, // Pass the edit mode to control modification behavior
+    isEditMode,
+    isDeleteMode,
     onFeatureSelectedForIntersect,
     onFeatureSelectedForInfo,
+    onFeatureSelectedForDelete,
     onDrawEnd,
     onFeatureModified,
   });
@@ -73,10 +77,18 @@ export const useMap = ({
     }
   }, [isIntersectMode, clearHighlights, clearSelection]);
 
+  // Feature removal function
+  const removeFeature = (feature: any) => {
+    if (vectorSourceRef.current) {
+      vectorSourceRef.current.removeFeature(feature);
+    }
+  };
+
   return {
     mapRef,
     mapInstanceRef,
     vectorSourceRef,
     highlightSourceRef,
+    removeFeature,
   };
 };

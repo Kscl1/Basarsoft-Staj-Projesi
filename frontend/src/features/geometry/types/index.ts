@@ -77,6 +77,14 @@ export interface UpdateStatusNotificationProps {
   onClear: () => void;
 }
 
+export interface DeleteConfirmationDialogProps {
+  isOpen: boolean;
+  geometryType: string;
+  geometryName: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
 // Update State Types
 export interface PendingUpdateState {
   feature: MapFeature;
@@ -86,7 +94,19 @@ export interface PendingUpdateState {
   originalGeometry: any;
 }
 
+export interface PendingDeleteState {
+  feature: MapFeature;
+  geometryType: string;
+  id: number;
+  name: string;
+}
+
 export interface UpdateStatusState {
+  type: 'success' | 'error' | null;
+  message: string;
+}
+
+export interface DeleteStatusState {
   type: 'success' | 'error' | null;
   message: string;
 }
