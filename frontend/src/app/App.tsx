@@ -150,6 +150,22 @@ function App() {
 
   // Modal handler'ları
   const closeModal = useCallback(() => {
+    // Remove the temporary feature from the map if it exists (for cancellation)
+    const tempFeature = tempDrawnFeatureRef.current;
+    if (tempFeature && removeFeatureRef.current) {
+      removeFeatureRef.current(tempFeature);
+    }
+    
+    setIsModalOpen(false);
+    setModalGeometryType(null);
+    setNewGeometryName('');
+    setNewGeometryDescription('');
+    setIsModalNameError(false);
+    tempDrawnFeatureRef.current = null;
+  }, []);
+
+  const closeModalAfterSave = useCallback(() => {
+    // Don't remove the feature - it's now a saved geometry
     setIsModalOpen(false);
     setModalGeometryType(null);
     setNewGeometryName('');
@@ -168,7 +184,7 @@ function App() {
     const feature = tempDrawnFeatureRef.current;
     if (!feature) {
       console.error('Kaydedilecek geometri bulunamadı.');
-      closeModal();
+      closeModalAfterSave(); // Use closeModalAfterSave since no temp feature to remove
       return;
     }
 
@@ -215,14 +231,14 @@ function App() {
       alert(`✅ ${typeLabel} "${name}" başarıyla eklendi!`);
       console.log(`${geometryType} başarıyla eklendi!`);
 
-      closeModal();
+      closeModalAfterSave();
     } catch (error) {
       console.error(`Error adding ${geometryType}:`, error);
       const typeLabel = geometryType === 'Point' ? 'Nokta' :
                        geometryType === 'LineString' ? 'Çizgi' : 'Poligon';
       alert(`❌ ${typeLabel} eklenirken bir hata oluştu!`);
     }
-  }, [newGeometryName, newGeometryDescription, closeModal]);
+  }, [newGeometryName, newGeometryDescription, closeModalAfterSave]);
 
   // Kesişim kontrolü
   const handleIntersectionCheck = useCallback(async (feature1: MapFeature, feature2: MapFeature) => {
