@@ -28,13 +28,16 @@ import { useGeometryDelete } from '../features/geometry/hooks/useGeometryDelete'
 
 // Types
 import type { MapFeature } from '../features/geometry/types';
+import type { ActiveTool } from '../types/components';
 
 // Configuration
 import { MAP_CONFIG } from '../config/app';
 
 function App() {
-  // State'ler
-  const [isIntersectMode, setIsIntersectMode] = useState(false);
+  // Active tool state (replaces individual mode states)
+  const [activeTool, setActiveTool] = useState<ActiveTool>('none');
+  
+  // Other state'ler
   const [selectedFeatures, setSelectedFeatures] = useState<MapFeature[]>([]);
   const [intersectResult, setIntersectResult] = useState<string | null>(null);
   
@@ -44,15 +47,6 @@ function App() {
   const [newGeometryName, setNewGeometryName] = useState('');
   const [newGeometryDescription, setNewGeometryDescription] = useState('');
   const [isModalNameError, setIsModalNameError] = useState(false);
-  
-  // Çizim modu state'i
-  const [currentDrawType, setCurrentDrawType] = useState<GeometryType | null>(null);
-  
-  // Düzenleme modu state'i
-  const [isEditMode, setIsEditMode] = useState(false);
-  
-  // Silme modu state'i
-  const [isDeleteMode, setIsDeleteMode] = useState(false);
   
   // Geometry update hook
   const {
@@ -84,45 +78,29 @@ function App() {
     }
   });
 
+  // Derived states from activeTool
+  const currentDrawType = 
+    activeTool === 'draw-point' ? 'Point' :
+    activeTool === 'draw-line' ? 'LineString' :
+    activeTool === 'draw-polygon' ? 'Polygon' : null;
+  
+  const isIntersectMode = activeTool === 'intersect';
+  const isEditMode = activeTool === 'edit';
+  const isDeleteMode = activeTool === 'delete';
+
   // Sabit değerleri memoize et
   const mapCenter = useMemo(() => MAP_CONFIG.DEFAULT_CENTER, []);
   const mapZoom = useMemo(() => MAP_CONFIG.DEFAULT_ZOOM, []);
 
-  // Toolbar event handler'ları
-  const handleDrawPoint = useCallback(() => {
-    setCurrentDrawType('Point');
-  }, []);
-
-  const handleDrawLine = useCallback(() => {
-    setCurrentDrawType('LineString');
-  }, []);
-
-  const handleDrawPolygon = useCallback(() => {
-    setCurrentDrawType('Polygon');
-  }, []);
-
-  const handleStopDrawing = useCallback(() => {
-    setCurrentDrawType(null);
-  }, []);
-
-  const handleToggleIntersect = useCallback(() => {
-    setIsIntersectMode(prev => {
-      if (prev) {
-        // Kapatılıyorsa state'leri temizle
-        setSelectedFeatures([]);
-        setIntersectResult(null);
-      }
-      return !prev;
-    });
-  }, []);
-
-  const handleToggleEditMode = useCallback(() => {
-    setIsEditMode(prev => !prev);
-  }, []);
-
-  const handleToggleDeleteMode = useCallback(() => {
-    setIsDeleteMode(prev => !prev);
-  }, []);
+  // Tool selection handler
+  const handleToolSelect = useCallback((tool: ActiveTool) => {
+    // Clear states when switching tools
+    if (tool !== activeTool) {
+      setSelectedFeatures([]);
+      setIntersectResult(null);
+    }
+    setActiveTool(tool);
+  }, [activeTool]);
 
   // Feature seçim handler'ları
   const handleFeatureSelectedForIntersect = useCallback((feature: MapFeature) => {
@@ -269,14 +247,14 @@ function App() {
       setIntersectResult(resultMessage);
       alert(resultMessage);
       
-      setIsIntersectMode(false);
       setSelectedFeatures([]);
+      setActiveTool('none');
     } catch (error) {
       console.error('Kesişim kontrolü hatası:', error);
       alert('❌ Kesişim kontrolü sırasında bir hata oluştu!');
       setIntersectResult('Hata: Kesişim kontrolü yapılamadı.');
-      setIsIntersectMode(false);
       setSelectedFeatures([]);
+      setActiveTool('none');
     }
   }, []);
 
@@ -285,17 +263,8 @@ function App() {
       <AppLayout
         toolbar={
           <Toolbar
-            currentDrawType={currentDrawType}
-            isIntersectMode={isIntersectMode}
-            isEditMode={isEditMode}
-            isDeleteMode={isDeleteMode}
-            onDrawPoint={handleDrawPoint}
-            onDrawLine={handleDrawLine}
-            onDrawPolygon={handleDrawPolygon}
-            onStopDrawing={handleStopDrawing}
-            onToggleIntersect={handleToggleIntersect}
-            onToggleEditMode={handleToggleEditMode}
-            onToggleDeleteMode={handleToggleDeleteMode}
+            activeTool={activeTool}
+            onToolSelect={handleToolSelect}
           />
         }
         mapView={

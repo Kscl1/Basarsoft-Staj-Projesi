@@ -1,20 +1,11 @@
 // Shared types that can be used across features and components
 // These are extracted from features to avoid shared components depending on features
 
-import type { Type as GeometryType } from 'ol/geom/Geometry';
+export type ActiveTool = 'none' | 'draw-point' | 'draw-line' | 'draw-polygon' | 'intersect' | 'edit' | 'delete';
 
 export interface ToolbarProps {
-  currentDrawType: GeometryType | null;
-  isIntersectMode: boolean;
-  isEditMode: boolean;
-  isDeleteMode: boolean;
-  onDrawPoint: () => void;
-  onDrawLine: () => void;
-  onDrawPolygon: () => void;
-  onStopDrawing: () => void;
-  onToggleIntersect: () => void;
-  onToggleEditMode: () => void;
-  onToggleDeleteMode: () => void;
+  activeTool: ActiveTool;
+  onToolSelect: (tool: ActiveTool) => void;
 }
 
 export interface InfoPanelProps {

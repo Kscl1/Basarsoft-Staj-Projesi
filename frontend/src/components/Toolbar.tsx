@@ -1,19 +1,59 @@
 import React from 'react';
-import type { ToolbarProps } from '../types/components';
+import type { ToolbarProps, ActiveTool } from '../types/components';
 
 const Toolbar: React.FC<ToolbarProps> = ({
-  currentDrawType,
-  isIntersectMode,
-  isEditMode,
-  isDeleteMode,
-  onDrawPoint,
-  onDrawLine,
-  onDrawPolygon,
-  onStopDrawing,
-  onToggleIntersect,
-  onToggleEditMode,
-  onToggleDeleteMode,
+  activeTool,
+  onToolSelect,
 }) => {
+  const getToolButton = (
+    tool: ActiveTool,
+    icon: string,
+    label: string,
+    color: string,
+    disabled?: boolean
+  ) => {
+    const isActive = activeTool === tool;
+    const isDisabled = disabled || false;
+    
+    return (
+      <button 
+        onClick={() => !isDisabled && onToolSelect(isActive ? 'none' : tool)}
+        disabled={isDisabled}
+        style={{
+          padding: '12px 16px',
+          backgroundColor: isActive ? color : '#ffffff',
+          color: isActive ? 'white' : (isDisabled ? '#9ca3af' : '#475569'),
+          border: `1px solid ${isActive ? color : (isDisabled ? '#e5e7eb' : '#cbd5e1')}`,
+          borderRadius: '8px',
+          fontWeight: 500,
+          cursor: isDisabled ? 'not-allowed' : 'pointer',
+          transition: 'all 0.2s ease',
+          fontSize: '0.9rem',
+          textAlign: 'left',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          opacity: isDisabled ? 0.5 : 1
+        }}
+        onMouseOver={(e) => {
+          if (!isActive && !isDisabled) {
+            e.currentTarget.style.backgroundColor = '#f1f5f9';
+            e.currentTarget.style.borderColor = '#94a3b8';
+          }
+        }}
+        onMouseOut={(e) => {
+          if (!isActive && !isDisabled) {
+            e.currentTarget.style.backgroundColor = '#ffffff';
+            e.currentTarget.style.borderColor = '#cbd5e1';
+          }
+        }}
+      >
+        <span>{icon}</span>
+        <span>{label}</span>
+      </button>
+    );
+  };
+
   return (
     <div style={{
       width: '280px',
@@ -27,6 +67,8 @@ const Toolbar: React.FC<ToolbarProps> = ({
       border: '1px solid #e2e8f0',
       overflowY: 'auto'
     }}>
+      
+      {/* Drawing Tools Section */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <h2 style={{
           fontSize: '1.05rem',
@@ -37,141 +79,13 @@ const Toolbar: React.FC<ToolbarProps> = ({
         }}>
           📍 Çizim Araçları
         </h2>
-        <button 
-          onClick={onDrawPoint}
-          style={{
-            padding: '12px 16px',
-            backgroundColor: currentDrawType === 'Point' ? '#3b82f6' : '#ffffff',
-            color: currentDrawType === 'Point' ? 'white' : '#475569',
-            border: `1px solid ${currentDrawType === 'Point' ? '#3b82f6' : '#cbd5e1'}`,
-            borderRadius: '8px',
-            fontWeight: 500,
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            fontSize: '0.9rem',
-            textAlign: 'left',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px'
-          }}
-          onMouseOver={(e) => {
-            if (currentDrawType !== 'Point') {
-              e.currentTarget.style.backgroundColor = '#f1f5f9';
-              e.currentTarget.style.borderColor = '#94a3b8';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (currentDrawType !== 'Point') {
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.borderColor = '#cbd5e1';
-            }
-          }}
-        >
-          <span>📍</span>
-          <span>Nokta Çiz</span>
-        </button>
         
-        <button 
-          onClick={onDrawLine}
-          style={{
-            padding: '12px 16px',
-            backgroundColor: currentDrawType === 'LineString' ? '#ef4444' : '#ffffff',
-            color: currentDrawType === 'LineString' ? 'white' : '#475569',
-            border: `1px solid ${currentDrawType === 'LineString' ? '#ef4444' : '#cbd5e1'}`,
-            borderRadius: '8px',
-            fontWeight: 500,
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            fontSize: '0.9rem',
-            textAlign: 'left',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px'
-          }}
-          onMouseOver={(e) => {
-            if (currentDrawType !== 'LineString') {
-              e.currentTarget.style.backgroundColor = '#f1f5f9';
-              e.currentTarget.style.borderColor = '#94a3b8';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (currentDrawType !== 'LineString') {
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.borderColor = '#cbd5e1';
-            }
-          }}
-        >
-          <span>📏</span>
-          <span>Çizgi Çiz</span>
-        </button>
-        
-        <button 
-          onClick={onDrawPolygon}
-          style={{
-            padding: '12px 16px',
-            backgroundColor: currentDrawType === 'Polygon' ? '#22c55e' : '#ffffff',
-            color: currentDrawType === 'Polygon' ? 'white' : '#475569',
-            border: `1px solid ${currentDrawType === 'Polygon' ? '#22c55e' : '#cbd5e1'}`,
-            borderRadius: '8px',
-            fontWeight: 500,
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            fontSize: '0.9rem',
-            textAlign: 'left',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px'
-          }}
-          onMouseOver={(e) => {
-            if (currentDrawType !== 'Polygon') {
-              e.currentTarget.style.backgroundColor = '#f1f5f9';
-              e.currentTarget.style.borderColor = '#94a3b8';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (currentDrawType !== 'Polygon') {
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.borderColor = '#cbd5e1';
-            }
-          }}
-        >
-          <span>⬜</span>
-          <span>Poligon Çiz</span>
-        </button>
-        
-        {currentDrawType && (
-          <button 
-            onClick={onStopDrawing}
-            style={{
-              padding: '12px 16px',
-              backgroundColor: '#f59e0b',
-              color: 'white',
-              border: '1px solid #f59e0b',
-              borderRadius: '8px',
-              fontWeight: 500,
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              fontSize: '0.9rem',
-              textAlign: 'left',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px'
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.backgroundColor = '#d97706';
-              e.currentTarget.style.borderColor = '#d97706';
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.backgroundColor = '#f59e0b';
-              e.currentTarget.style.borderColor = '#f59e0b';
-            }}
-          >
-            <span>⏹️</span>
-            <span>Çizimi Bitir</span>
-          </button>
-        )}
+        {getToolButton('draw-point', '📍', 'Nokta Çiz', '#3b82f6')}
+        {getToolButton('draw-line', '📏', 'Çizgi Çiz', '#ef4444')}
+        {getToolButton('draw-polygon', '⬜', 'Poligon Çiz', '#22c55e')}
       </div>
 
+      {/* Analysis Tools Section */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <h2 style={{
           fontSize: '1.05rem',
@@ -183,108 +97,47 @@ const Toolbar: React.FC<ToolbarProps> = ({
           🔍 Analiz Araçları
         </h2>
         
-        <button 
-          onClick={onToggleIntersect}
-          style={{
-            padding: '12px 16px',
-            backgroundColor: isIntersectMode ? '#8b5cf6' : '#ffffff',
-            color: isIntersectMode ? 'white' : '#475569',
-            border: `1px solid ${isIntersectMode ? '#8b5cf6' : '#cbd5e1'}`,
-            borderRadius: '8px',
-            fontWeight: 500,
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            fontSize: '0.9rem',
-            textAlign: 'left',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px'
-          }}
-          onMouseOver={(e) => {
-            if (!isIntersectMode) {
-              e.currentTarget.style.backgroundColor = '#f1f5f9';
-              e.currentTarget.style.borderColor = '#94a3b8';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (!isIntersectMode) {
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.borderColor = '#cbd5e1';
-            }
-          }}
-        >
-          <span>⚡</span>
-          <span>{isIntersectMode ? 'Kesişim Modunu Kapat' : 'Kesişim Kontrolü'}</span>
-        </button>
-
-        <button 
-          onClick={onToggleEditMode}
-          style={{
-            padding: '12px 16px',
-            backgroundColor: isEditMode ? '#10b981' : '#ffffff',
-            color: isEditMode ? 'white' : '#475569',
-            border: `1px solid ${isEditMode ? '#10b981' : '#cbd5e1'}`,
-            borderRadius: '8px',
-            fontWeight: 500,
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            fontSize: '0.9rem',
-            textAlign: 'left',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px'
-          }}
-          onMouseOver={(e) => {
-            if (!isEditMode) {
-              e.currentTarget.style.backgroundColor = '#f1f5f9';
-              e.currentTarget.style.borderColor = '#94a3b8';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (!isEditMode) {
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.borderColor = '#cbd5e1';
-            }
-          }}
-        >
-          <span>✏️</span>
-          <span>{isEditMode ? 'Düzenleme Modunu Kapat' : 'Düzenleme Modu'}</span>
-        </button>
-
-        <button 
-          onClick={onToggleDeleteMode}
-          style={{
-            padding: '12px 16px',
-            backgroundColor: isDeleteMode ? '#dc2626' : '#ffffff',
-            color: isDeleteMode ? 'white' : '#475569',
-            border: `1px solid ${isDeleteMode ? '#dc2626' : '#cbd5e1'}`,
-            borderRadius: '8px',
-            fontWeight: 500,
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-            fontSize: '0.9rem',
-            textAlign: 'left',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px'
-          }}
-          onMouseOver={(e) => {
-            if (!isDeleteMode) {
-              e.currentTarget.style.backgroundColor = '#f1f5f9';
-              e.currentTarget.style.borderColor = '#94a3b8';
-            }
-          }}
-          onMouseOut={(e) => {
-            if (!isDeleteMode) {
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.borderColor = '#cbd5e1';
-            }
-          }}
-        >
-          <span>🗑️</span>
-          <span>{isDeleteMode ? 'Silme Modunu Kapat' : 'Silme Modu'}</span>
-        </button>
+        {getToolButton('intersect', '⚡', 'Kesişim Kontrolü', '#8b5cf6')}
       </div>
+
+      {/* Geometry Management Tools Section */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <h2 style={{
+          fontSize: '1.05rem',
+          fontWeight: 600,
+          color: '#475569',
+          paddingBottom: '8px',
+          borderBottom: '1px solid #e2e8f0'
+        }}>
+          ⚙️ Geometri Yönetimi
+        </h2>
+        
+        {getToolButton('edit', '✏️', 'Düzenleme Modu', '#10b981')}
+        {getToolButton('delete', '🗑️', 'Silme Modu', '#dc2626')}
+      </div>
+
+      {/* Active Tool Info */}
+      {activeTool !== 'none' && (
+        <div style={{
+          padding: '12px',
+          backgroundColor: '#fef3c7',
+          border: '1px solid #fbbf24',
+          borderRadius: '8px',
+          fontSize: '0.85rem',
+          color: '#92400e'
+        }}>
+          <strong>Aktif Araç:</strong> {
+            activeTool === 'draw-point' ? 'Nokta Çizimi' :
+            activeTool === 'draw-line' ? 'Çizgi Çizimi' :
+            activeTool === 'draw-polygon' ? 'Poligon Çizimi' :
+            activeTool === 'intersect' ? 'Kesişim Kontrolü' :
+            activeTool === 'edit' ? 'Düzenleme Modu' :
+            activeTool === 'delete' ? 'Silme Modu' : ''
+          }
+          <br />
+          <small>Devre dışı bırakmak için tekrar tıklayın</small>
+        </div>
+      )}
     </div>
   );
 };
