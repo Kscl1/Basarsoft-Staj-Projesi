@@ -47,6 +47,11 @@ namespace Basarsoft_Staj.Services
             var point = _mapper.Map<Point>(pointDto);
             // Geometry alanını otomatik doldur
             point.Geometry = _geometryService.ParseWKT(pointDto.WKT);
+            
+            // BaseEntity alanlarını ayarla
+            point.CreatedAt = DateTime.UtcNow;
+            point.CreatedBy = "System"; // Bu değer authentication sisteminden gelecek
+            
             await _unitOfWork.Points.AddAsync(point);
             await _unitOfWork.CompleteAsync();
 
@@ -70,6 +75,11 @@ namespace Basarsoft_Staj.Services
             _mapper.Map(pointDto, existingPoint);
             // Geometry alanını otomatik doldur
             existingPoint.Geometry = _geometryService.ParseWKT(pointDto.WKT);
+            
+            // Update alanlarını ayarla
+            existingPoint.UpdatedAt = DateTime.UtcNow;
+            existingPoint.UpdatedBy = "System"; // Bu değer authentication sisteminden gelecek
+            
             await _unitOfWork.CompleteAsync();
 
             var updatedDto = _mapper.Map<PointDto>(existingPoint);

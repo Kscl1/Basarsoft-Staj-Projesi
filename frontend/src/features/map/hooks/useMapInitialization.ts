@@ -131,7 +131,13 @@ export const useMapInitialization = ({
               feature.setProperties({ 
                 id: p.id, 
                 name: p.name, 
-                description: p.description 
+                description: p.description,
+                wkt: p.wkt,
+                createdBy: p.createdBy,
+                createdAt: p.createdAt,
+                updatedAt: p.updatedAt,
+                updatedBy: p.updatedBy,
+                geometryType: 'Point'
               });
               vectorSource.addFeature(feature);
             } catch (e) {
@@ -150,7 +156,13 @@ export const useMapInitialization = ({
               feature.setProperties({ 
                 id: l.id, 
                 name: l.name, 
-                description: l.description 
+                description: l.description,
+                wkt: l.wkt,
+                createdBy: l.createdBy,
+                createdAt: l.createdAt,
+                updatedAt: l.updatedAt,
+                updatedBy: l.updatedBy,
+                geometryType: 'LineString'
               });
               vectorSource.addFeature(feature);
             } catch (e) {
@@ -169,7 +181,13 @@ export const useMapInitialization = ({
               feature.setProperties({ 
                 id: poly.id, 
                 name: poly.name, 
-                description: poly.description 
+                description: poly.description,
+                wkt: poly.wkt,
+                createdBy: poly.createdBy,
+                createdAt: poly.createdAt,
+                updatedAt: poly.updatedAt,
+                updatedBy: poly.updatedBy,
+                geometryType: 'Polygon'
               });
               vectorSource.addFeature(feature);
             } catch (e) {

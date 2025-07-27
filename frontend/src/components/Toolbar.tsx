@@ -112,6 +112,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
           ⚙️ Geometri Yönetimi
         </h2>
         
+        {getToolButton('info', '📋', 'Bilgi Modu', '#0ea5e9')}
         {getToolButton('edit', '✏️', 'Düzenleme Modu', '#10b981')}
         {getToolButton('delete', '🗑️', 'Silme Modu', '#dc2626')}
       </div>
@@ -131,6 +132,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
             activeTool === 'draw-line' ? 'Çizgi Çizimi' :
             activeTool === 'draw-polygon' ? 'Poligon Çizimi' :
             activeTool === 'intersect' ? 'Kesişim Kontrolü' :
+            activeTool === 'info' ? 'Bilgi Modu' :
             activeTool === 'edit' ? 'Düzenleme Modu' :
             activeTool === 'delete' ? 'Silme Modu' : ''
           }

@@ -13,6 +13,8 @@ export interface MapViewProps {
   drawType: GeometryType | null;
   isEditMode?: boolean;
   isDeleteMode?: boolean;
+  isInfoMode?: boolean;
+  children?: React.ReactNode;
   onFeatureSelectedForIntersect: (feature: MapFeature) => void;
   onFeatureSelectedForInfo: (feature: MapFeature) => void;
   onFeatureSelectedForDelete?: (feature: MapFeature) => void;

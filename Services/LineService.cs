@@ -46,6 +46,11 @@ namespace Basarsoft_Staj.Services
 
             var line = _mapper.Map<Line>(lineDto);
             line.Geometry = _geometryService.ParseWKT(lineDto.WKT);
+            
+            // BaseEntity alanlarını ayarla
+            line.CreatedAt = DateTime.UtcNow;
+            line.CreatedBy = "System"; // Bu değer authentication sisteminden gelecek
+            
             await _unitOfWork.Lines.AddAsync(line);
             await _unitOfWork.CompleteAsync();
 

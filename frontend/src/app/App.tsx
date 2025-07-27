@@ -13,6 +13,7 @@ import GeometryModal from '../features/geometry/components/GeometryModal';
 import UpdateConfirmationDialog from '../features/geometry/components/UpdateConfirmationDialog';
 import UpdateStatusNotification from '../features/geometry/components/UpdateStatusNotification';
 import DeleteConfirmationDialog from '../features/geometry/components/DeleteConfirmationDialog';
+import GeometryInfoPopup from '../features/geometry/components/GeometryInfoPopup';
 
 // Feature services
 import {
@@ -36,6 +37,9 @@ import { MAP_CONFIG } from '../config/app';
 function App() {
   // Active tool state (replaces individual mode states)
   const [activeTool, setActiveTool] = useState<ActiveTool>('none');
+  
+  // Info popup state
+  const [infoPopupFeature, setInfoPopupFeature] = useState<MapFeature | null>(null);
   
   // Other state'ler
   const [selectedFeatures, setSelectedFeatures] = useState<MapFeature[]>([]);
@@ -87,6 +91,7 @@ function App() {
   const isIntersectMode = activeTool === 'intersect';
   const isEditMode = activeTool === 'edit';
   const isDeleteMode = activeTool === 'delete';
+  const isInfoMode = activeTool === 'info';
 
   // Sabit değerleri memoize et
   const mapCenter = useMemo(() => MAP_CONFIG.DEFAULT_CENTER, []);
@@ -98,6 +103,7 @@ function App() {
     if (tool !== activeTool) {
       setSelectedFeatures([]);
       setIntersectResult(null);
+      setInfoPopupFeature(null); // Close info popup when switching tools
     }
     setActiveTool(tool);
   }, [activeTool]);
@@ -114,12 +120,11 @@ function App() {
   }, []);
 
   const handleFeatureSelectedForInfo = useCallback((feature: MapFeature) => {
-    const props = feature.getProperties();
-    const name = props.name || 'İsimsiz Geometri';
-    const description = props.description || 'Açıklama yok';
-    const geometryType = props.geometryType || 'Bilinmiyor';
-    
-    alert(`📋 Geometri Bilgileri\n\nİsim: ${name}\nTip: ${geometryType}\nAçıklama: ${description}`);
+    setInfoPopupFeature(feature);
+  }, []);
+
+  const handleCloseInfoPopup = useCallback(() => {
+    setInfoPopupFeature(null);
   }, []);
 
   const handleFeatureSelectedForDelete = useCallback((feature: MapFeature) => {
@@ -291,13 +296,20 @@ function App() {
             drawType={currentDrawType}
             isEditMode={isEditMode}
             isDeleteMode={isDeleteMode}
+            isInfoMode={isInfoMode}
             onFeatureSelectedForIntersect={handleFeatureSelectedForIntersect}
             onFeatureSelectedForInfo={handleFeatureSelectedForInfo}
             onFeatureSelectedForDelete={handleFeatureSelectedForDelete}
             onDrawEnd={handleDrawEnd}
             onFeatureModified={handleFeatureModified}
             onMapReady={handleMapReady}
-          />
+          >
+            {/* Geometry Info Popup - rendered inside map */}
+            <GeometryInfoPopup
+              feature={infoPopupFeature}
+              onClose={handleCloseInfoPopup}
+            />
+          </MapView>
         }
         infoPanel={
           <InfoPanel

@@ -16,7 +16,12 @@ const MapView: React.FC<MapViewProps> = (props) => {
   }, [props.onMapReady, removeFeature]);
 
   // Sadece harita konteynerini render et
-  return <div ref={mapRef} style={{ width: '100%', height: '100%' }} />;
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <div ref={mapRef} style={{ width: '100%', height: '100%' }} />
+      {props.children}
+    </div>
+  );
 };
 
 export default MapView;

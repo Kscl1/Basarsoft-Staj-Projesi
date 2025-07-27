@@ -47,6 +47,11 @@ namespace Basarsoft_Staj.Services
             var polygon = _mapper.Map<Polygon>(polygonDto);
             // Geometry alanını otomatik doldur
             polygon.Geometry = _geometryService.ParseWKT(polygonDto.WKT);
+            
+            // BaseEntity alanlarını ayarla
+            polygon.CreatedAt = DateTime.UtcNow;
+            polygon.CreatedBy = "System"; // Bu değer authentication sisteminden gelecek
+            
             await _unitOfWork.Polygons.AddAsync(polygon);
             await _unitOfWork.CompleteAsync();
 

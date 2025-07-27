@@ -13,7 +13,9 @@ export interface GeometryData {
   name: string;
   description?: string;
   wkt: string;
+  createdBy?: string;
   createdAt?: string;
+  updatedBy?: string;
   updatedAt?: string;
 }
 

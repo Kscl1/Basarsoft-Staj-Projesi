@@ -16,6 +16,7 @@ interface UseMapInteractionsProps {
   drawType: GeometryType | null;
   isEditMode?: boolean;
   isDeleteMode?: boolean;
+  isInfoMode?: boolean;
   onFeatureSelectedForIntersect: (feature: MapFeature) => void;
   onFeatureSelectedForInfo: (feature: MapFeature) => void;
   onFeatureSelectedForDelete?: (feature: MapFeature) => void;
@@ -38,6 +39,7 @@ export const useMapInteractions = ({
   drawType,
   isEditMode = false,
   isDeleteMode = false,
+  isInfoMode = false,
   onFeatureSelectedForIntersect,
   onFeatureSelectedForInfo,
   onFeatureSelectedForDelete,
@@ -53,10 +55,12 @@ export const useMapInteractions = ({
   // Ref for current mode to avoid stale closures
   const isIntersectModeRef = useRef(isIntersectMode);
   const isDeleteModeRef = useRef(isDeleteMode);
+  const isInfoModeRef = useRef(isInfoMode);
   useEffect(() => {
     isIntersectModeRef.current = isIntersectMode;
     isDeleteModeRef.current = isDeleteMode;
-  }, [isIntersectMode, isDeleteMode]);
+    isInfoModeRef.current = isInfoMode;
+  }, [isIntersectMode, isDeleteMode, isInfoMode]);
 
   // Clear highlights function
   const clearHighlights = useCallback(() => {
@@ -103,10 +107,11 @@ export const useMapInteractions = ({
           if (onFeatureSelectedForDelete) {
             onFeatureSelectedForDelete(mapFeature);
           }
-        } else {
-          // Regular selection for info display
+        } else if (isInfoModeRef.current) {
+          // Handle info mode selection
           onFeatureSelectedForInfo(mapFeature);
         }
+        // If no specific mode is active, don't do anything
       });
     });
 
