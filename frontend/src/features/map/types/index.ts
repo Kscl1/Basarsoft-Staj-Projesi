@@ -1,5 +1,6 @@
 import type { Type as GeometryType } from 'ol/geom/Geometry';
 import type { MapFeature } from '../../geometry/types';
+import type { GeometryFilters } from '../../../types/components';
 
 /**
  * Map Feature Types
@@ -15,6 +16,7 @@ export interface MapViewProps {
   isDeleteMode?: boolean;
   isInfoMode?: boolean;
   children?: React.ReactNode;
+  geometryFilters?: GeometryFilters;
   onFeatureSelectedForIntersect: (feature: MapFeature) => void;
   onFeatureSelectedForInfo: (feature: MapFeature) => void;
   onFeatureSelectedForDelete?: (feature: MapFeature) => void;

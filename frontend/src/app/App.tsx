@@ -30,7 +30,7 @@ import { useGeometryDelete } from '../features/geometry/hooks/useGeometryDelete'
 
 // Types
 import type { MapFeature } from '../features/geometry/types';
-import type { ActiveTool } from '../types/components';
+import type { ActiveTool, GeometryFilters } from '../types/components';
 
 // Configuration
 import { MAP_CONFIG } from '../config/app';
@@ -42,6 +42,14 @@ function App() {
   // Toolbar collapse states
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isTopToolbarCollapsed, setIsTopToolbarCollapsed] = useState(false);
+  
+  // Geometry filter states
+  const [geometryFilters, setGeometryFilters] = useState<GeometryFilters>({
+    showAll: true,
+    showPoint: true,
+    showLineString: true,
+    showPolygon: true
+  });
   
   // Info popup state
   const [infoPopupFeature, setInfoPopupFeature] = useState<MapFeature | null>(null);
@@ -112,6 +120,11 @@ function App() {
     }
     setActiveTool(tool);
   }, [activeTool]);
+
+  // Geometry filter handler
+  const handleFiltersChange = useCallback((newFilters: GeometryFilters) => {
+    setGeometryFilters(newFilters);
+  }, []);
 
   // Feature seçim handler'ları
   const handleFeatureSelectedForIntersect = useCallback((feature: MapFeature) => {
@@ -304,6 +317,7 @@ function App() {
             isEditMode={isEditMode}
             isDeleteMode={isDeleteMode}
             isInfoMode={isInfoMode}
+            geometryFilters={geometryFilters}
             onFeatureSelectedForIntersect={handleFeatureSelectedForIntersect}
             onFeatureSelectedForInfo={handleFeatureSelectedForInfo}
             onFeatureSelectedForDelete={handleFeatureSelectedForDelete}
@@ -315,6 +329,8 @@ function App() {
             <TopToolbar
               isCollapsed={isTopToolbarCollapsed}
               onToggleCollapse={setIsTopToolbarCollapsed}
+              geometryFilters={geometryFilters}
+              onFiltersChange={handleFiltersChange}
             />
             
             {/* Geometry Info Popup - rendered inside map */}

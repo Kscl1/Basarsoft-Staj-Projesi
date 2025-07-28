@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { ChevronUp, ChevronDown } from 'lucide-react';
-
-interface TopToolbarProps {
-  isCollapsed?: boolean;
-  onToggleCollapse?: (collapsed: boolean) => void;
-}
+import type { TopToolbarProps } from '../types/components';
 
 const TopToolbar: React.FC<TopToolbarProps> = ({
   isCollapsed: externalCollapsed,
   onToggleCollapse,
+  geometryFilters,
+  onFiltersChange,
 }) => {
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   
@@ -22,6 +20,32 @@ const TopToolbar: React.FC<TopToolbarProps> = ({
     } else {
       setInternalCollapsed(newState);
     }
+  };
+
+  // Filter handling functions
+  const handleAllFilter = () => {
+    const newShowAll = !geometryFilters.showAll;
+    onFiltersChange({
+      showAll: newShowAll,
+      showPoint: newShowAll,
+      showLineString: newShowAll,
+      showPolygon: newShowAll
+    });
+  };
+
+  const handleSpecificFilter = (filterType: 'showPoint' | 'showLineString' | 'showPolygon') => {
+    const newFilters = {
+      ...geometryFilters,
+      [filterType]: !geometryFilters[filterType],
+      showAll: false
+    };
+    
+    // If all individual filters are selected, set showAll to true
+    if (newFilters.showPoint && newFilters.showLineString && newFilters.showPolygon) {
+      newFilters.showAll = true;
+    }
+    
+    onFiltersChange(newFilters);
   };
 
   const getToolbarButton = (
@@ -142,32 +166,32 @@ const TopToolbar: React.FC<TopToolbarProps> = ({
             {getToolbarButton(
               <span style={{ fontSize: '14px' }}>🌐</span>,
               'Tümü',
-              () => console.log('Show all'),
-              true,
+              handleAllFilter,
+              geometryFilters.showAll,
               false,
               'filter-main'
             )}
             {getToolbarButton(
               <span style={{ fontSize: '14px' }}>📍</span>,
               'Nokta',
-              () => console.log('Points filter'),
-              false,
+              () => handleSpecificFilter('showPoint'),
+              geometryFilters.showPoint,
               false,
               'filter-item'
             )}
             {getToolbarButton(
               <span style={{ fontSize: '14px' }}>📏</span>,
               'Çizgi',
-              () => console.log('Lines filter'),
-              false,
+              () => handleSpecificFilter('showLineString'),
+              geometryFilters.showLineString,
               false,
               'filter-item'
             )}
             {getToolbarButton(
               <span style={{ fontSize: '14px' }}>⬜</span>,
               'Poligon',
-              () => console.log('Polygons filter'),
-              false,
+              () => handleSpecificFilter('showPolygon'),
+              geometryFilters.showPolygon,
               false,
               'filter-item'
             )}

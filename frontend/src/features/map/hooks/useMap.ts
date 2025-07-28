@@ -4,6 +4,7 @@ import VectorSource from 'ol/source/Vector';
 import VectorLayer from 'ol/layer/Vector'; 
 import { useMapInitialization } from './useMapInitialization';
 import { useMapInteractions } from './useMapInteractions';
+import { applyGeometryFilters } from '../utils/geometryFilter';
 import type { UseMapProps, UseMapReturn } from '../types';
 
 export const useMap = ({
@@ -14,6 +15,7 @@ export const useMap = ({
   isEditMode = false, 
   isDeleteMode = false, 
   isInfoMode = false,
+  geometryFilters,
   onFeatureSelectedForIntersect,
   onFeatureSelectedForInfo,
   onFeatureSelectedForDelete,
@@ -78,6 +80,13 @@ export const useMap = ({
       clearSelection();
     }
   }, [isIntersectMode, clearHighlights, clearSelection]);
+
+  // Apply geometry filters when they change
+  useEffect(() => {
+    if (geometryFilters && vectorSourceRef.current) {
+      applyGeometryFilters(vectorSourceRef.current, geometryFilters);
+    }
+  }, [geometryFilters]);
 
   // Feature removal function
   const removeFeature = (feature: any) => {
