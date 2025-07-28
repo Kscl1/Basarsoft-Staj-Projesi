@@ -5,6 +5,7 @@ import WKT from 'ol/format/WKT';
 // Shared components
 import AppLayout from '../components/layout/AppLayout';
 import Toolbar from '../components/Toolbar';
+import TopToolbar from '../components/TopToolbar';
 import InfoPanel from '../components/InfoPanel';
 
 // Feature components
@@ -37,6 +38,10 @@ import { MAP_CONFIG } from '../config/app';
 function App() {
   // Active tool state (replaces individual mode states)
   const [activeTool, setActiveTool] = useState<ActiveTool>('none');
+  
+  // Toolbar collapse states
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isTopToolbarCollapsed, setIsTopToolbarCollapsed] = useState(false);
   
   // Info popup state
   const [infoPopupFeature, setInfoPopupFeature] = useState<MapFeature | null>(null);
@@ -286,6 +291,8 @@ function App() {
           <Toolbar
             activeTool={activeTool}
             onToolSelect={handleToolSelect}
+            isCollapsed={isSidebarCollapsed}
+            onToggleCollapse={setIsSidebarCollapsed}
           />
         }
         mapView={
@@ -304,6 +311,12 @@ function App() {
             onFeatureModified={handleFeatureModified}
             onMapReady={handleMapReady}
           >
+            {/* Top Toolbar - rendered inside map */}
+            <TopToolbar
+              isCollapsed={isTopToolbarCollapsed}
+              onToggleCollapse={setIsTopToolbarCollapsed}
+            />
+            
             {/* Geometry Info Popup - rendered inside map */}
             <GeometryInfoPopup
               feature={infoPopupFeature}
