@@ -73,6 +73,46 @@ export const fetchAllGeometries = async (): Promise<{
   }
 };
 
+// Combined fetch function for list display
+export const fetchGeometriesList = async (): Promise<GeometryData[]> => {
+  try {
+    const { points, lines, polygons } = await fetchAllGeometries();
+    
+    // Add geometry type information and combine all geometries
+    const allGeometries: GeometryData[] = [
+      ...points.map(p => ({ ...p, geometryType: 'Point' as const })),
+      ...lines.map(l => ({ ...l, geometryType: 'LineString' as const })),
+      ...polygons.map(pol => ({ ...pol, geometryType: 'Polygon' as const }))
+    ];
+    
+    // Sort by creation date (newest first)
+    return allGeometries.sort((a, b) => {
+      if (!a.createdAt || !b.createdAt) return 0;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  } catch (error) {
+    console.error('Error fetching geometries list:', error);
+    return [];
+  }
+};
+
+// Generic delete function
+export const deleteGeometry = async (
+  geometryType: 'Point' | 'LineString' | 'Polygon',
+  id: number
+): Promise<void> => {
+  switch (geometryType) {
+    case 'Point':
+      return deletePoint(id);
+    case 'LineString':
+      return deleteLine(id);
+    case 'Polygon':
+      return deletePolygon(id);
+    default:
+      throw new Error(`Unsupported geometry type: ${geometryType}`);
+  }
+};
+
 // Create functions
 export const addPoint = async (pointData: CreateGeometryRequest): Promise<GeometryData> => {
   return apiRequest(() => apiClient.post<ApiResponse<GeometryData>>(API_ENDPOINTS.GEOMETRY.POINTS, pointData));

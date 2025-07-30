@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useCallback } from 'react';
+import { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 import type { Type as GeometryType } from 'ol/geom/Geometry';
 import WKT from 'ol/format/WKT';
 
@@ -7,6 +7,7 @@ import AppLayout from '../components/layout/AppLayout';
 import Toolbar from '../components/Toolbar';
 import TopToolbar from '../components/TopToolbar';
 import InfoPanel from '../components/InfoPanel';
+import GeometryListSidebar, { SIDEBAR_WIDTH } from '../components/GeometryListSidebar';
 
 // Feature components
 import MapView from '../features/map/components/MapView';
@@ -22,6 +23,8 @@ import {
   addLine,
   addPolygon,
   intersectsGeometry,
+  fetchGeometriesList,
+  deleteGeometry,
 } from '../features/geometry/api/geometry-service';
 
 // Feature hooks
@@ -31,6 +34,7 @@ import { useGeometryDelete } from '../features/geometry/hooks/useGeometryDelete'
 // Types
 import type { MapFeature } from '../features/geometry/types';
 import type { ActiveTool, GeometryFilters } from '../types/components';
+import type { GeometryData } from '../features/geometry/types';
 
 // Configuration
 import { MAP_CONFIG } from '../config/app';
@@ -53,6 +57,10 @@ function App() {
   
   // Info popup state
   const [infoPopupFeature, setInfoPopupFeature] = useState<MapFeature | null>(null);
+  
+  // List panel state
+  const [isListPanelOpen, setIsListPanelOpen] = useState(false);
+  const [geometriesList, setGeometriesList] = useState<GeometryData[]>([]);
   
   // Other state'ler
   const [selectedFeatures, setSelectedFeatures] = useState<MapFeature[]>([]);
@@ -125,6 +133,51 @@ function App() {
   const handleFiltersChange = useCallback((newFilters: GeometryFilters) => {
     setGeometryFilters(newFilters);
   }, []);
+
+  // List panel handlers
+  const handleToggleList = useCallback(() => {
+    setIsListPanelOpen(prev => !prev);
+  }, []);
+
+  const handleGeometrySelect = useCallback((geometry: GeometryData) => {
+    // You can add additional logic here like focusing on the map, etc.
+    console.log('Selected geometry:', geometry);
+  }, []);
+
+  const handleDeleteGeometry = useCallback(async (id: number) => {
+    // Find the geometry to determine its type
+    const geometry = geometriesList.find(g => g.id === id);
+    if (!geometry || !geometry.geometryType) {
+      console.error('Geometry not found or type unknown');
+      return;
+    }
+
+    try {
+      await deleteGeometry(geometry.geometryType, id);
+      // Refresh the geometries list
+      await loadGeometriesList();
+    } catch (error) {
+      console.error('Failed to delete geometry:', error);
+      throw error; // Re-throw to let the component handle it
+    }
+  }, [geometriesList]);
+
+  // Load geometries list
+  const loadGeometriesList = useCallback(async () => {
+    try {
+      const geometries = await fetchGeometriesList();
+      setGeometriesList(geometries);
+    } catch (error) {
+      console.error('Failed to load geometries list:', error);
+    }
+  }, []);
+
+  // Load geometries list when list panel opens
+  useEffect(() => {
+    if (isListPanelOpen) {
+      loadGeometriesList();
+    }
+  }, [isListPanelOpen, loadGeometriesList]);
 
   // Feature seçim handler'ları
   const handleFeatureSelectedForIntersect = useCallback((feature: MapFeature) => {
@@ -331,6 +384,7 @@ function App() {
               onToggleCollapse={setIsTopToolbarCollapsed}
               geometryFilters={geometryFilters}
               onFiltersChange={handleFiltersChange}
+              onToggleList={handleToggleList}
             />
             
             {/* Geometry Info Popup - rendered inside map */}
@@ -360,6 +414,16 @@ function App() {
             onSave={handleSaveGeometry}
           />
         }
+        rightSidebar={
+          <GeometryListSidebar
+            isOpen={isListPanelOpen}
+            onClose={() => setIsListPanelOpen(false)}
+            geometries={geometriesList}
+            onDeleteGeometry={handleDeleteGeometry}
+            onSelectGeometry={handleGeometrySelect}
+          />
+        }
+        rightSidebarWidth={isListPanelOpen ? SIDEBAR_WIDTH : 0}
       />
       
       {/* Update Confirmation Dialog */}

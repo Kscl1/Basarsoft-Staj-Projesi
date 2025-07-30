@@ -6,6 +6,8 @@ interface AppLayoutProps {
   infoPanel?: ReactNode; // Opsiyonel
   modal?: ReactNode; // Opsiyonel
   children?: ReactNode;
+  rightSidebar?: ReactNode; // New prop for right sidebar
+  rightSidebarWidth?: number; // Width of the right sidebar when open
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({
@@ -13,6 +15,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   mapView,
   infoPanel,
   modal,
+  rightSidebar,
+  rightSidebarWidth = 0,
 }) => {
   return (
     <div style={{ 
@@ -85,7 +89,14 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         {toolbar}
 
         {/* Map Area Container */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div style={{ 
+          flex: 1, 
+          display: 'flex', 
+          flexDirection: 'column', 
+          gap: '20px',
+          marginRight: rightSidebarWidth > 0 ? `${rightSidebarWidth}px` : '0px',
+          transition: 'margin-right 0.3s ease'
+        }}>
           {/* Map Wrapper - Relative positioning for absolute children (InfoPanel) */}
           <div style={{
             position: 'relative', // *** Important for absolute positioning of InfoPanel ***
@@ -102,6 +113,22 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             {infoPanel}
           </div>
         </div>
+
+        {/* Right Sidebar */}
+        {rightSidebar && (
+          <div style={{
+            position: 'fixed',
+            top: '100px', // Account for header height + margin
+            right: '20px', // Right margin
+            width: `${rightSidebarWidth - 40}px`, // Account for left and right margins
+            height: 'calc(100vh - 120px)', // Account for header + top/bottom margins
+            zIndex: 1000,
+            transition: 'transform 0.3s ease',
+            transform: rightSidebarWidth > 0 ? 'translateX(0)' : 'translateX(100%)'
+          }}>
+            {rightSidebar}
+          </div>
+        )}
       </div>
 
       {/* Injected Modal - Rendered at the root level of the layout */}

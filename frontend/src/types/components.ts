@@ -22,6 +22,7 @@ export interface TopToolbarProps {
   onToggleCollapse?: (collapsed: boolean) => void;
   geometryFilters: GeometryFilters;
   onFiltersChange: (filters: GeometryFilters) => void;
+  onToggleList: () => void;
 }
 
 export interface InfoPanelProps {

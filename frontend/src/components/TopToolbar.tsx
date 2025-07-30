@@ -7,6 +7,7 @@ const TopToolbar: React.FC<TopToolbarProps> = ({
   onToggleCollapse,
   geometryFilters,
   onFiltersChange,
+  onToggleList,
 }) => {
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   
@@ -212,7 +213,7 @@ const TopToolbar: React.FC<TopToolbarProps> = ({
             {getToolbarButton(
               <span style={{ fontSize: '14px' }}>📋</span>,
               'Listeyi Aç',
-              () => console.log('Toggle list panel'),
+              onToggleList,
               false,
               false,
               'action'

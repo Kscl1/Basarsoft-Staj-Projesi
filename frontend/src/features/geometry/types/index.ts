@@ -17,6 +17,7 @@ export interface GeometryData {
   createdAt?: string;
   updatedBy?: string;
   updatedAt?: string;
+  geometryType?: 'Point' | 'LineString' | 'Polygon';
 }
 
 export interface PointData extends GeometryData {}
