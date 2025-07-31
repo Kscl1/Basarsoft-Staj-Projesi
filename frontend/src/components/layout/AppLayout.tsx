@@ -28,51 +28,41 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     }}>
       {/* Header */}
       <div style={{
-        background: 'linear-gradient(90deg, #4f46e5, #7c3aed)',
+        background: '#1e293b', // Professional dark corporate color
         color: 'white',
-        padding: '15px 25px',
+        padding: '12px 25px', // Reduced padding for sleeker appearance
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)'
+        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+        borderBottom: '1px solid #334155' // Subtle border for definition
       }}>
-        <h1 style={{ fontSize: '1.4rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <h1 style={{ fontSize: '1.3rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '10px' }}>
           🌍 Başarsoft Staj Projesi
         </h1>
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div style={{ display: 'flex', gap: '8px' }}>
           <button 
             style={{
-              background: 'rgba(255, 255, 255, 0.15)',
+              background: '#475569',
               color: 'white',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
+              border: '1px solid #64748b',
               padding: '6px 14px',
               borderRadius: '6px',
               fontWeight: 500,
               cursor: 'pointer',
-              transition: 'all 0.25s ease',
-              backdropFilter: 'blur(4px)'
+              transition: 'all 0.2s ease',
+              fontSize: '0.9rem'
             }}
-            onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.25)'}
-            onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'}
+            onMouseOver={(e) => {
+              e.currentTarget.style.background = '#64748b';
+              e.currentTarget.style.borderColor = '#94a3b8';
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.background = '#475569';
+              e.currentTarget.style.borderColor = '#64748b';
+            }}
           >
             ⚙️ Ayarlar
-          </button>
-          <button 
-            style={{
-              background: 'rgba(255, 255, 255, 0.15)',
-              color: 'white',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
-              padding: '6px 14px',
-              borderRadius: '6px',
-              fontWeight: 500,
-              cursor: 'pointer',
-              transition: 'all 0.25s ease',
-              backdropFilter: 'blur(4px)'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.25)'}
-            onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'}
-          >
-            👤 Profil
           </button>
         </div>
       </div>
@@ -118,10 +108,10 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         {rightSidebar && (
           <div style={{
             position: 'fixed',
-            top: '100px', // Account for header height + margin
+            top: '94px', // Account for reduced header height + margin
             right: '20px', // Right margin
             width: `${rightSidebarWidth - 40}px`, // Account for left and right margins
-            height: 'calc(100vh - 120px)', // Account for header + top/bottom margins
+            height: 'calc(100vh - 114px)', // Account for reduced header + top/bottom margins
             zIndex: 1000,
             transition: 'transform 0.3s ease',
             transform: rightSidebarWidth > 0 ? 'translateX(0)' : 'translateX(100%)'
