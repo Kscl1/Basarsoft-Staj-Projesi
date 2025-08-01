@@ -1,11 +1,13 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useCallback } from 'react';
 import Map from 'ol/Map';
 import VectorSource from 'ol/source/Vector';
 import VectorLayer from 'ol/layer/Vector'; 
 import { useMapInitialization } from './useMapInitialization';
 import { useMapInteractions } from './useMapInteractions';
 import { applyGeometryFilters } from '../utils/geometryFilter';
+import { navigateToGeometry } from '../utils/mapNavigation';
 import type { UseMapProps, UseMapReturn } from '../types';
+import type { MapNavigationOptions } from '../utils/mapNavigation';
 
 export const useMap = ({
   center,
@@ -95,11 +97,23 @@ export const useMap = ({
     }
   };
 
+  // Navigation function
+  const navigateToWktGeometry = useCallback(
+    (wktString: string, options?: MapNavigationOptions): Promise<void> => {
+      if (!mapInstanceRef.current) {
+        return Promise.reject(new Error('Map not initialized'));
+      }
+      return navigateToGeometry(mapInstanceRef.current, wktString, options);
+    },
+    []
+  );
+
   return {
     mapRef,
     mapInstanceRef,
     vectorSourceRef,
     highlightSourceRef,
     removeFeature,
+    navigateToWktGeometry,
   };
 };

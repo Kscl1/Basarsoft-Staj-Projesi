@@ -221,7 +221,8 @@ const GeometryModal: React.FC<GeometryModalProps> = ({
                   outline: 'none',
                   transition: 'all 0.2s ease',
                   boxSizing: 'border-box',
-                  backgroundColor: '#f8fafc'
+                  backgroundColor: '#f8fafc',
+                  color: '#1f2937'
                 }}
                 onFocus={(e) => {
                   e.target.style.borderColor = '#3b82f6';
@@ -272,7 +273,8 @@ const GeometryModal: React.FC<GeometryModalProps> = ({
                   outline: 'none',
                   transition: 'all 0.2s ease',
                   boxSizing: 'border-box',
-                  backgroundColor: '#f8fafc'
+                  backgroundColor: '#f8fafc',
+                  color: '#1f2937'
                 }}
                 onFocus={(e) => {
                   e.target.style.borderColor = '#3b82f6';

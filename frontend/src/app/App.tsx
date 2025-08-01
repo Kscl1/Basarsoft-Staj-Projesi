@@ -86,6 +86,7 @@ function App() {
   // Ref'ler
   const tempDrawnFeatureRef = useRef<any>(null);
   const removeFeatureRef = useRef<((feature: any) => void) | null>(null);
+  const navigateToGeometryRef = useRef<((wktString: string, options?: any) => Promise<void>) | null>(null);
 
   // Geometry delete hook with feature removal callback
   const {
@@ -139,9 +140,38 @@ function App() {
     setIsListPanelOpen(prev => !prev);
   }, []);
 
-  const handleGeometrySelect = useCallback((geometry: GeometryData) => {
-    // You can add additional logic here like focusing on the map, etc.
-    console.log('Selected geometry:', geometry);
+  const handleGeometrySelect = useCallback(async (geometry: GeometryData) => {
+    console.log('🎯 Navigating to geometry:', {
+      id: geometry.id,
+      name: geometry.name,
+      type: geometry.geometryType,
+      wktPreview: geometry.wkt?.substring(0, 50) + '...'
+    });
+    
+    if (!navigateToGeometryRef.current) {
+      console.warn('❌ Map navigation function not available');
+      alert('Map navigation is not ready yet. Please wait a moment and try again.');
+      return;
+    }
+
+    if (!geometry.wkt) {
+      console.warn('❌ Geometry WKT data not available');
+      alert('This geometry does not have valid coordinate data.');
+      return;
+    }
+
+    try {
+      await navigateToGeometryRef.current(geometry.wkt, {
+        duration: 1200, // Smooth 1.2s animation
+        padding: 80,    // More padding for better visual context
+        minZoom: 12,    // Ensure minimum zoom for small geometries
+        maxZoom: 17     // Reasonable maximum zoom
+      });
+      console.log('✅ Successfully navigated to geometry:', geometry.name);
+    } catch (error) {
+      console.error('❌ Failed to navigate to geometry:', error);
+      alert('Failed to navigate to the selected geometry. Please try again.');
+    }
   }, []);
 
   const handleDeleteGeometry = useCallback(async (id: number) => {
@@ -219,9 +249,13 @@ function App() {
     setIsModalOpen(true);
   }, []);
 
-  // Map ready handler to get the removeFeature function
-  const handleMapReady = useCallback((removeFeature: (feature: any) => void) => {
+  // Map ready handler to get the removeFeature function and navigation function
+  const handleMapReady = useCallback((
+    removeFeature: (feature: any) => void,
+    navigateToGeometry: (wktString: string, options?: any) => Promise<void>
+  ) => {
     removeFeatureRef.current = removeFeature;
+    navigateToGeometryRef.current = navigateToGeometry;
   }, []);
 
   // Modal handler'ları

@@ -6,14 +6,14 @@ import type { MapViewProps } from '../types';
 
 const MapView: React.FC<MapViewProps> = (props) => {
   // useMap hook'unu kullan
-  const { mapRef, removeFeature } = useMap(props);
+  const { mapRef, removeFeature, navigateToWktGeometry } = useMap(props);
 
-  // Pass removeFeature function to parent via callback
+  // Pass removeFeature function and navigation function to parent via callback
   useEffect(() => {
     if (props.onMapReady) {
-      props.onMapReady(removeFeature);
+      props.onMapReady(removeFeature, navigateToWktGeometry);
     }
-  }, [props.onMapReady, removeFeature]);
+  }, [props.onMapReady, removeFeature, navigateToWktGeometry]);
 
   // Sadece harita konteynerini render et
   return (

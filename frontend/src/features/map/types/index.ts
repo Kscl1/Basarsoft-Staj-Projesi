@@ -1,6 +1,7 @@
 import type { Type as GeometryType } from 'ol/geom/Geometry';
 import type { MapFeature } from '../../geometry/types';
 import type { GeometryFilters } from '../../../types/components';
+import type { MapNavigationOptions } from '../utils/mapNavigation';
 
 /**
  * Map Feature Types
@@ -28,7 +29,10 @@ export interface MapViewProps {
     name: string,
     originalGeometry?: any
   ) => void;
-  onMapReady?: (removeFeature: (feature: any) => void) => void;
+  onMapReady?: (
+    removeFeature: (feature: any) => void,
+    navigateToGeometry: (wktString: string, options?: MapNavigationOptions) => Promise<void>
+  ) => void;
 }
 
 // Hook Types
@@ -40,4 +44,5 @@ export interface UseMapReturn {
   vectorSourceRef: React.RefObject<import('ol/source/Vector').default>;
   highlightSourceRef: React.RefObject<import('ol/source/Vector').default>;
   removeFeature: (feature: any) => void;
+  navigateToWktGeometry: (wktString: string, options?: MapNavigationOptions) => Promise<void>;
 }

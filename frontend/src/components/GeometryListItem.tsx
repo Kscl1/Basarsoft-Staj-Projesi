@@ -353,7 +353,7 @@ const GeometryListItem: React.FC<GeometryListItemProps> = ({
                   e.currentTarget.style.transform = 'translateY(0)';
                 }}
               >
-                📍 Haritada Göster
+                🎯 Haritada Göster
               </button>
             )}
           </div>
